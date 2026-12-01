@@ -25551,7 +25551,7 @@ body.nofb #aichat { top: calc(var(--vvt, 0px) + 20px); height: calc(var(--avh, 1
 
     /* ---- v9-8-43-6 · Tutoriales y ayuda: demostración guiada (pantalla en gris salvo la zona destacada) ---- */
     const TUT = (() => {
-        const SECS = [['dash', 'dashboard', 'Dashboard', 'Saludo, mapa, globos de estado y trabajos en proceso'], ['linea', 'format_list_numbered', 'Línea de trabajo', 'Resumen, filtros y banners de las órdenes'], ['nuevo', 'add_circle', 'Crear un nuevo trabajo', 'El formulario paso a paso'], ['mapa', 'warehouse', 'Mapa de procesos', 'Zonas, buscador y zoom'], ['comp', 'assignment_turned_in', 'Órdenes completas', 'Búsqueda y filtros por fecha'], ['mas', 'more_horiz', 'Más', 'Calendario, recordatorios, KPIs y configuración']];
+        const SECS = [['dash', 'dashboard', 'Dashboard', 'Saludo, mapa, globos de estado y trabajos en proceso'], ['linea', 'format_list_numbered', 'Línea de trabajo', 'Resumen, filtros y banners de las órdenes'], ['nuevo', 'add_circle', 'Crear un nuevo trabajo', 'El formulario paso a paso'], ['mapa', 'warehouse', 'Mapa de procesos', 'Zonas, buscador y zoom'], ['comp', 'assignment_turned_in', 'Órdenes completas', 'Búsqueda y filtros por fecha'], ['mas', 'more_horiz', 'Más', 'Calendario, recordatorios, KPIs y configuración'], ['lubia', 'graphic_eq', 'Lubia y seguimiento de autos', 'Avisos, revisión de autos y citas, y conversación por voz']];
         const E = s => document.querySelector(s),
             rc = e => {
                 if (!e)
@@ -25697,6 +25697,16 @@ body.nofb #aichat { top: calc(var(--vvt, 0px) + 20px); height: calc(var(--avh, 1
             opt: 1
         }],
         ['mas', '.mgap', 'Más opciones', 'Notificaciones (avisos e historial), Recordatorios, KPIs (indicadores y gráficos), Configuración y Tutoriales y ayuda.']];
+        const sB = [
+            ['home', '.aifab', 'Lubia, tu asistente', 'Esta esfera es Lubia. Tócala para conversar por texto o por voz, preguntarle por una orden o pedirle un resumen de tus autos.'],
+            ['mas', '.mopt[data-a="segopen"]', 'Seguimiento de autos', 'Tu lista de insistencia: los autos que tienes a cargo, con marca, OT, patente y día en que van. Arriba salen los que llevan más tiempo sin que preguntes.'],
+            ['mas', '.mopt[data-a="segopen"]', 'Tres revisiones al día', 'A las 9:30, a las 12:30 (el sábado no) y una hora antes del cierre, Lubia te avisa con una burbuja junto al Dashboard y una notificación del celular.'],
+            ['mas', null, 'Lubia te va preguntando', 'Al empezar la revisión, la burbuja te pregunta auto por auto «¿Qué sabes de este vehículo?» y respondes con un toque: esperando repuesto, esperando al cliente, en trabajo, en revisión, en presupuesto, sale mañana o listo para entregar.'],
+            ['mas', null, 'Citas sin cerrar', 'Si pasó una hora de la cita y sigue abierta, Lubia pregunta si vino, no vino o si la reprogramas.'],
+            ['mas', null, 'Alerta de insistencia', 'Si preguntas dos veces sin avance, el auto se marca en rojo: habla con el jefe de taller o avisa al cliente del atraso. El botón verde abre WhatsApp con un mensaje listo.'],
+            ['mas', null, 'Preguntar a Lubia', 'En cada auto, «Preguntar a Lubia» te prepara qué responder si te consultan por ese vehículo. La barra de arriba te da el resumen de todos tus autos.'],
+            ['mas', null, 'Conversación por voz', 'En el modo voz, Lubia vuelve a escuchar sola después de responder. Si pasa 1 minuto sin que hables, el micrófono se desactiva y tocas para seguir.'],
+            ['mas', '.mgap', 'Dónde ver los avisos', 'En Notificaciones queda el historial de avisos y en Configurar eliges cuáles salen dentro de la app y cuáles llegan al celular.']];
         const WEL = ['home', null, 'Bienvenido', 'Te voy a mostrar la app paso a paso. Lo que no esté destacado se pone gris. Usa Siguiente y Anterior, o Salir cuando quieras.'],
             FIN = ['mas', null, 'Listo', 'Puedes repetir este u otro tutorial cuando quieras desde Más › Tutoriales y ayuda.'];
         let st = [],
@@ -25876,9 +25886,10 @@ body.nofb #aichat { top: calc(var(--vvt, 0px) + 20px); height: calc(var(--avh, 1
                     nuevo: sN,
                     mapa: sM,
                     comp: sC,
-                    mas: sA
+                    mas: sA,
+                    lubia: sB
                 };
-                st = k == 'full' ? [WEL, ...sD, ...sL, ...sN, ...sM, ...sC, ...sA, FIN] : k == 'quick' ? [WEL, sD[2], sD[5], sL[1], sL[4], sM[0], sC[2], sA[3], FIN] : [...M[k], FIN];
+                st = k == 'full' ? [WEL, ...sD, ...sL, ...sN, ...sM, ...sC, ...sA, ...sB, FIN] : k == 'quick' ? [WEL, sD[2], sD[5], sL[1], sL[4], sM[0], sC[2], sA[3], FIN] : [...M[k], FIN];
                 run = 1;
                 go(0, 1)
             };
@@ -25918,7 +25929,8 @@ body.nofb #aichat { top: calc(var(--vvt, 0px) + 20px); height: calc(var(--avh, 1
                 place()
         });
         return {
-            menu
+            menu,
+            start
         }
     })();
     A.tut = () => TUT.menu();
@@ -27474,7 +27486,7 @@ body.nofb #aichat { top: calc(var(--vvt, 0px) + 20px); height: calc(var(--avh, 1
     });
     function vMas() {
         const up = calUp().slice(0, 3);
-        return `<div class="mas">${miBanner()}${monthGrid(null, 'cday')}<h2>Próximas citas y reaperturas</h2>${up.map(x => calRow(x)).join('') || '<div class="mut">No hay citas ni reaperturas próximas.</div>'}<button class="mbtn" data-a="go" data-v="cal">${ic('event')} Ir al calendario de citas</button><div class="mgap">${notBtn()}${recBtn()}<button class="mopt" data-a="go" data-v="asig">${ic('assignment_ind')}<span>Órdenes asignadas</span>${ic('chevron_right')}</button>${can('veh') || can('cfg') || can('tec') ? `<button class="mopt" data-a="ptopen">${ic('local_parking')}<span>Revisión de patio</span>${ic('chevron_right')}</button>` : ''}${can('kpis') ? `<button class="mopt" data-a="go" data-v="kpis">${ic('query_stats')}<span>KPIs</span>${ic('chevron_right')}</button>` : ''}<button class="mopt" data-a="go" data-v="inf">${ic('summarize')}<span>Informes y resúmenes</span>${ic('chevron_right')}</button>${can('veh') || can('cfg') || can('tec') ? `<button class="mopt" data-a="go" data-v="cfg">${ic('settings')}<span>Ir a configuración</span>${ic('chevron_right')}</button>` : ''}<button class="mopt" data-a="tut">${ic('school')}<span>Tutoriales y ayuda</span>${ic('chevron_right')}</button>${AUTH_ON && S.me && S.me.rol ? `<button class="mopt" data-a="salir">${ic('logout')}<span>Cerrar sesión · ${esc(S.me.nombre || S.me.email || '')}</span>${ic('chevron_right')}</button>` : ''}</div><div class="verb">v0.50 beta</div></div>`
+        return `<div class="mas">${miBanner()}${monthGrid(null, 'cday')}<h2>Próximas citas y reaperturas</h2>${up.map(x => calRow(x)).join('') || '<div class="mut">No hay citas ni reaperturas próximas.</div>'}<button class="mbtn" data-a="go" data-v="cal">${ic('event')} Ir al calendario de citas</button><div class="mgap">${notBtn()}${recBtn()}<button class="mopt" data-a="segopen">${ic('directions_car')}<span>Seguimiento de autos</span>${ic('chevron_right')}</button><button class="mopt" data-a="go" data-v="asig">${ic('assignment_ind')}<span>Órdenes asignadas</span>${ic('chevron_right')}</button>${can('veh') || can('cfg') || can('tec') ? `<button class="mopt" data-a="ptopen">${ic('local_parking')}<span>Revisión de patio</span>${ic('chevron_right')}</button>` : ''}${can('kpis') ? `<button class="mopt" data-a="go" data-v="kpis">${ic('query_stats')}<span>KPIs</span>${ic('chevron_right')}</button>` : ''}<button class="mopt" data-a="go" data-v="inf">${ic('summarize')}<span>Informes y resúmenes</span>${ic('chevron_right')}</button>${can('veh') || can('cfg') || can('tec') ? `<button class="mopt" data-a="go" data-v="cfg">${ic('settings')}<span>Ir a configuración</span>${ic('chevron_right')}</button>` : ''}<button class="mopt" data-a="tut">${ic('school')}<span>Tutoriales y ayuda</span>${ic('chevron_right')}</button>${AUTH_ON && S.me && S.me.rol ? `<button class="mopt" data-a="salir">${ic('logout')}<span>Cerrar sesión · ${esc(S.me.nombre || S.me.email || '')}</span>${ic('chevron_right')}</button>` : ''}</div><div class="verb">v0.50 beta</div></div>`
     }
 
     /* ============ v0.50 beta · ESCANEAR OT CON IA: foto de la pantalla del sistema antiguo → datos del formulario ============
@@ -30562,6 +30574,11 @@ Reglas: copia el texto tal como se ve; si no se lee o no está en la foto deja "
             d: 'Aviso antes y a la hora de cierre',
             i: 'storefront'
         },
+        seg: {
+            n: 'Seguimiento de autos',
+            d: 'Revisión de las 9:30, 12:30 y una hora antes del cierre',
+            i: 'directions_car'
+        },
         msg: {
             n: 'Mensajes de la app',
             d: 'Confirmaciones al guardar, crear, pausar o eliminar',
@@ -30577,7 +30594,7 @@ Reglas: copia el texto tal como se ve; si no se lee o no está en la foto deja "
                 p = {};
             for (const k in NCAT) {
                 a[k] = o.app && k in o.app ? !!o.app[k] : true;
-                p[k] = o.push && k in o.push ? !!o.push[k] : false
+                p[k] = o.push && k in o.push ? !!o.push[k] : k == 'seg'
             }
             a.msg = true;
             p.msg = false;
@@ -30700,15 +30717,15 @@ Reglas: copia el texto tal como se ve; si no se lee o no está en la foto deja "
     const HOR0 = [{
             on: false,
             ab: '09:00',
-            ci: '14:00'
-        }, ...[1, 2, 3, 4, 5].map(() => ({
+            ci: '13:00'
+        }, ...[1, 2, 3, 4, 5].map(d => ({
             on: true,
             ab: '09:00',
-            ci: '19:00'
+            ci: d == 5 ? '17:00' : '17:45'
         })), {
             on: true,
             ab: '09:00',
-            ci: '14:00'
+            ci: '13:00'
         }],
         DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
     const horario = () => {
@@ -30909,12 +30926,298 @@ Reglas: copia el texto tal como se ve; si no se lee o no está en la foto deja "
          <div class="nsec"><b>Sonido</b><div class="note">Suena un tono en este equipo cuando llega un recordatorio o una cita (con la app abierta). Lo asignado a otra persona no suena aquí.</div><label class="swt nsw"><input type="checkbox" data-ch="nsnd" ${nsndOn() ? 'checked' : ''}><i></i><span>Sonar al llegar un aviso<small>Recordatorios y citas</small></span></label><button class="mopt" data-a="ntest">${ic('volume_up')}<span>Probar sonido</span></button></div>
          <div class="nsec"><b>Horario del local</b><div class="note">${hoy} Avisa ${S.cfg.cierreMin || 30} min antes del cierre y a la hora de cierre.</div><button class="mopt" data-a="nhor">${ic('schedule')}<span>Editar horario del local</span>${ic('chevron_right')}</button></div>`
     }
+    /* v0.52 · SEGUIMIENTO de autos: lista de insistencia, repasos 9:30 / 12:30 / cierre − 1 h y burbuja de Lubia */
+    const SEGE = [['rep', 'Esperando repuesto', 'inventory_2'], ['cli', 'Esperando al cliente', 'call'], ['mec', 'En trabajo', 'build'], ['rev', 'En revisión', 'fact_check'], ['pre', 'En presupuesto', 'request_quote'], ['man', 'Sale mañana', 'event'], ['lis', 'Listo para entregar', 'check_circle']],
+        segPer = id => ([...(S.cfg.recepcion || []), ...(S.cfg.mecanicos || [])].find(x => x.id == id) || {}).nombre || '—',
+        segMios = () => S.jobs.filter(j => j.estado != 'completado' && (!(S.me && S.me.personaId) || (j.recepId || (j.ingresadoPor || {}).id) == S.me.personaId)),
+        segDias = j => Math.floor((Date.now() - Date.parse(j.tiempos.ingresoISO)) / 864e5) + 1,
+        segQ = j => Math.floor((Date.now() - Date.parse((j.seg && j.seg.ult) || j.tiempos.ingresoISO)) / 864e5);
+    let SEGALL = false, SEGT = false;
+    const segTut = () => `<div class="sg-in"><div class="sg-h"><button data-sg="tut" aria-label="Volver">${ic('arrow_back')}</button><h1>Cómo te ayuda Lubia</h1></div><div class="sg-l">${[
+        ['schedule', 'Tres revisiones al día', 'A las 9:30, a las 12:30 (el sábado no) y una hora antes del cierre, Lubia te avisa con una burbuja y una notificación del celular: «¿Ya revisaste los autos hoy? Tienes X por revisar». Al tocar la burbuja se abre esta lista.'],
+        ['format_list_numbered', 'Tu lista de insistencia', 'Los autos salen ordenados: arriba los que llevan más tiempo sin que preguntes. Cada uno dice el modelo, el cliente, el día en que va y quién lo hace.'],
+        ['touch_app', 'Registrar con un toque', 'Cuando preguntas, toca la opción que te respondieron (espera repuesto, sale mañana…) o «Pregunté, sin novedades». Queda con la hora en la bitácora de la orden.'],
+        ['priority_high', 'Alerta de insistencia', 'Si preguntas dos veces sin avance, el auto se marca en rojo: es la señal para hablar con el jefe de taller o avisar al cliente.'],
+        ['chat', 'Mensaje al cliente', 'Abre WhatsApp con un texto listo sobre el atraso.'],
+        ['graphic_eq', 'Pregúntale a Lubia', 'La esfera de arriba le pide un resumen de todos tus autos. En cada auto, «Preguntar a Lubia» te prepara qué responder si te consultan por ese vehículo.'],
+        ['notifications', 'Dónde ver los avisos', 'En Más › Notificaciones queda el historial de avisos, y en Configurar eliges cuáles salen dentro de la app y cuáles llegan al celular.']
+    ].map(x => `<div class="sgc"><div class="sgt"><b>${ic(x[0])} ${x[1]}</b></div><div class="sgm" style="font-size:13px">${x[2]}</div></div>`).join('')}<div class="sgb"><button data-sg="demo">${ic('play_arrow')} Ver demo del aviso</button><button data-sg="tut">Volver a la lista</button></div></div></div>`;
+    function segRender() {
+        const p = document.getElementById('segp');
+        if (!p)
+            return;
+        const L = (SEGALL ? S.jobs.filter(j => j.estado != 'completado') : segMios()).sort((a, b) => ((b.seg || {}).sin || 0) - ((a.seg || {}).sin || 0) || segQ(b) - segQ(a) || segDias(b) - segDias(a)),
+            det = L.filter(j => ['rep', 'cli'].includes((j.seg || {}).k)).length,
+            ent = L.filter(j => (j.seg || {}).k == 'lis' || (j.seg || {}).k == 'man' || (j.opciones || {}).entregaISO && Date.parse(j.opciones.entregaISO) - Date.now() < 864e5).length;
+        if (SEGT) {
+            p.innerHTML = segTut();
+            return
+        }
+        p.innerHTML = `<div class="sg-in"><div class="sg-h"><button class="sg-ic" data-sg="x" aria-label="Volver">${ic('arrow_back')}</button><h1>Seguimiento de autos</h1><button class="sg-ic" data-sg="tut" aria-label="Tutorial y ayuda">${ic('help')}</button></div><div class="sgs"><button class="${SEGALL ? '' : 'on'}" data-sg="all" data-v="0">Mis autos</button><button class="${SEGALL ? 'on' : ''}" data-sg="all" data-v="1">Todos</button></div><div class="sg-r"><b>${L.length}</b> a cargo · <b>${ent}</b> por entregar · <b>${det}</b> detenidos</div><button class="sglb" data-sg="lubia"><i class="sg-mb"></i><span><b>Pídele un resumen a Lubia</b><small>Qué está por entregarse, qué está detenido y a quién preguntar</small></span>${ic('chevron_right')}</button><button class="sgdm" data-sg="demo">Ver demo del aviso</button><div class="sg-l">${L.map(j => {
+            const s = j.seg || {}, q = segQ(j), mec = (S.cfg.mecanicos || []).find(m => m.id == j.mecanicoId);
+            return `<div class="sgc${s.sin >= 2 ? ' al' : ''}"><div class="row rn sgr"${lgBg(j)}><div class="rn1"><span class="otb ${j.ot ? '' : 'none'}">${esc(j.ot || 'SOT')}</span><span class="rn-st">${ESTADO[sc(j)] || ''}</span><i class="dot ${sc(j)}"></i></div><div class="rn2"><div class="rn-v">${vehLine(j)}</div><div class="rc"><div class="rfw">${plate((j.vehiculo || {}).patente, 's')}</div><span class="tg rt">Día ${segDias(j)}</span></div></div></div><div class="sgm">${esc((j.cliente || {}).nombre || 'Sin cliente')} · Lo hace: <b>${esc(mec ? mec.nombre : '—')}</b> · Recepción: <b>${esc(segPer(j.recepId || (j.ingresadoPor || {}).id))}</b></div><div class="sgm">${s.k ? '<b>' + esc(SEGE.find(e => e[0] == s.k)[1]) + '</b> · preguntado ' + (q ? 'hace ' + q + ' d' : 'hoy') : 'Sin seguimiento todavía: pregunta quién lo tiene'}${q >= 1 ? ' · <b class="rj">sin novedades</b>' : ''}</div>${s.sin >= 2 ? `<div class="sga">Ya preguntaste ${s.sin} veces sin avance: habla con el jefe de taller o avisa al cliente del atraso.</div>` : ''}<div class="sgq">${SEGE.map(e => `<button class="${s.k == e[0] ? 'on' : ''}" data-sg="k" data-id="${j.id}" data-k="${e[0]}">${ic(e[2])}${e[1]}</button>`).join('')}</div><div class="sgb"><button class="sgn" data-sg="sin" data-id="${j.id}">${ic('hourglass_empty')} Pregunté, sin novedades</button><button class="sgw" data-sg="msg" data-id="${j.id}">${ic('chat')} WhatsApp al cliente</button></div><div class="sgb"><button class="sgl" data-sg="ask" data-id="${j.id}"><i class="sg-mb"></i> Preguntar a Lubia</button><button class="sgo" data-sg="open" data-id="${j.id}">${ic('open_in_new')} Ver orden</button></div></div>`
+        }).join('') || '<div class="mut" style="padding:24px;text-align:center">No tienes autos a cargo por ahora.</div>'}</div></div>`
+    }
+    function segOpen() {
+        let p = document.getElementById('segp');
+        if (!p) {
+            p = document.createElement('div');
+            p.id = 'segp';
+            document.body.appendChild(p);
+            p.addEventListener('click', e => {
+                const b = e.target.closest('[data-sg]');
+                if (!b)
+                    return;
+                const a = b.dataset.sg, j = b.dataset.id && S.jobs.find(x => x.id == b.dataset.id);
+                if (a == 'x')
+                    return p.remove();
+                if (a == 'all') {
+                    SEGALL = b.dataset.v ? b.dataset.v == '1' : !SEGALL;
+                    return segRender()
+                }
+                if (a == 'tut') {
+                    p.remove();
+                    return TUT.start('lubia')
+                }
+                if (a == 'demo') {
+                    SEGT = false;
+                    p.remove();
+                    const t = 'Revisión de la mañana (demo)', x = segX();
+                    devPush('seg', t, x);
+                    nlog('seg', t, x);
+                    bnr({k: 'cierre', ic: 'directions_car', t, x});
+                    return segReview(t, x)
+                }
+                if (a == 'lubia') {
+                    const L = segMios().map(j => `${(j.vehiculo || {}).marca || ''} ${(j.vehiculo || {}).modelo || ''} ${(j.vehiculo || {}).patente || ''}, día ${segDias(j)}, ${(j.seg && SEGE.find(e => e[0] == j.seg.k)[1]) || 'sin seguimiento'}`).join('; ');
+                    return aiOpen(undefined, 'Hazme el resumen de mis autos a cargo: cuáles están por entregarse, cuáles están detenidos y a quién debo preguntar en cada uno. Autos: ' + (L || 'ninguno'))
+                }
+                if (!j)
+                    return;
+                const s = j.seg = j.seg || {};
+                if (a == 'ask')
+                    return aiOpen(j.id, 'Estoy haciendo el seguimiento de este auto. Dime en pocas líneas qué responder si me preguntan por él: estado, días en el taller, quién lo tiene y qué debo preguntar hoy.');
+                if (a == 'k' || a == 'sin') {
+                    const k = a == 'k' ? b.dataset.k : s.k;
+                    s.sin = a == 'sin' || s.k == k ? (s.sin || 0) + 1 : 0;
+                    s.k = k;
+                    s.ult = now();
+                    ev(j, 'seguimiento', a == 'sin' ? 'Preguntado: sin novedades' : SEGE.find(e => e[0] == k)[1]);
+                    saveJob(j);
+                    segRender()
+                } else if (a == 'msg') {
+                    const v = j.vehiculo || {}, t = `Hola ${(j.cliente || {}).nombre || ''}, te escribo del taller por tu ${v.marca || ''} ${v.modelo || ''} (${v.patente || ''}). Hay un pequeño atraso${s.k ? ': ' + SEGE.find(e => e[0] == s.k)[1].toLowerCase() : ''}. Te aviso apenas tengamos novedades.`;
+                    let n = String((j.cliente || {}).telefono || '').replace(/\D/g, '');
+                    if (n.length == 9)
+                        n = '56' + n;
+                    window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(t), '_blank')
+                } else if (a == 'open') {
+                    p.remove();
+                    A.copen && A.copen({
+                        id: j.id
+                    })
+                }
+            })
+        }
+        document.getElementById('segbub')?.remove();
+        segRender()
+    }
+    function segBubble(t, x) {
+        if (MODO != 'admin')
+            return;
+        let b = document.getElementById('segbub');
+        if (b && b.tagName != 'BUTTON') {
+            b.remove();
+            b = null
+        }
+        if (!b) {
+            b = document.createElement('button');
+            b.id = 'segbub';
+            b.onclick = segOpen;
+            document.body.appendChild(b)
+        }
+        b.innerHTML = `<b>${esc(t)}</b><span>${esc(x)}</span>`;
+        clearTimeout(b._t);
+        b._t = setTimeout(() => b.remove(), 3e4)
+    }
+    /* Lubia pregunta de a una cosa: autos y citas sin cerrar, con respuestas de un toque en la burbuja */
+    let SEGQL = [], SEGI = 0;
+    const segCitasPend = () => (S.cfg.citas || []).filter(c => !c.hecha && Date.now() - Date.parse(c.iso) >= 36e5),
+        segX = () => {
+            const n = segCitasPend().length;
+            return '¿Ya revisaste los autos hoy? Tienes ' + segMios().length + ' por revisar' + (n ? ' y ' + n + (n > 1 ? ' citas sin cerrar' : ' cita sin cerrar') : '')
+        };
+    function segBox(h) {
+        let b = document.getElementById('segbub');
+        if (b && b.tagName == 'BUTTON') {
+            b.remove();
+            b = null
+        }
+        if (!b) {
+            b = document.createElement('div');
+            b.id = 'segbub';
+            b.className = 'seg-q';
+            document.body.appendChild(b)
+        }
+        clearTimeout(b._t);
+        b.innerHTML = h
+    }
+    function segReview(t, x) {
+        if (MODO != 'admin')
+            return;
+        segBox(`<b>${esc(t)}</b><span>${esc(x)}</span><div class="sgq"><button data-q="go">Empezar la revisión</button><button data-q="list">Ver lista</button><button data-q="later">Más tarde</button></div>`)
+    }
+    function segQStart(only) {
+        SEGQL = [...segCitasPend().map(c => ['c', c.id]), ...(only ? [] : segMios().sort((a, b) => segQ(b) - segQ(a) || segDias(b) - segDias(a)).map(j => ['j', j.id]))];
+        SEGI = -1;
+        segQNext()
+    }
+    function segQNext() {
+        let it, j, c;
+        while (true) {
+            it = SEGQL[++SEGI];
+            if (!it) {
+                document.getElementById('segbub')?.remove();
+                return SEGQL.length && toast('check_circle', 'Revisión lista')
+            }
+            if (it[0] == 'j') {
+                j = S.jobs.find(x => x.id == it[1]);
+                if (j && j.estado != 'completado')
+                    break
+            } else {
+                c = (S.cfg.citas || []).find(x => x.id == it[1]);
+                if (c && !c.hecha)
+                    break
+            }
+        }
+        const nn = `<small>${SEGI + 1} de ${SEGQL.length}</small>`;
+        if (it[0] == 'c') {
+            const d = new Date(c.iso);
+            return segBox(`${nn}<b>La cita de ${esc(c.cli || fmtPl(c.pat || '') || 'un cliente')} era a las ${p2(d.getHours())}:${p2(d.getMinutes())} y sigue abierta</b><span>¿Vino o no vino?</span><div class="sgq"><button data-q="pres">Sí vino</button><button data-q="perd">No vino</button><button data-q="rep">Reprogramar</button><button data-q="skip">Después</button><button data-q="end">Terminar</button></div>`)
+        }
+        const v = j.vehiculo || {}, s = j.seg || {};
+        segBox(`${nn}<b>¿Qué sabes de ${esc((v.marca || '') + ' ' + (v.modelo || ''))}${v.color ? ' ' + esc(v.color) : ''}${(j.cliente || {}).nombre ? ' de ' + esc(j.cliente.nombre) : ''}?</b><span>Va en el día ${segDias(j)}${s.k ? ' · último: ' + SEGE.find(e => e[0] == s.k)[1].toLowerCase() : ' · sin seguimiento todavía'}. ¿Cómo va?</span><div class="sgq">${SEGE.map(e => `<button data-q="k" data-k="${e[0]}">${e[1]}</button>`).join('')}<button data-q="sin">Sin novedades</button><button data-q="skip">Después</button><button data-q="end">Terminar</button></div>`)
+    }
+    document.addEventListener('click', e => {
+        const b = e.target.closest('#segbub [data-q]');
+        if (!b)
+            return;
+        const a = b.dataset.q, it = SEGQL[SEGI] || [], bx = document.getElementById('segbub');
+        if (a == 'go')
+            return segQStart();
+        if (a == 'list') {
+            bx.remove();
+            return segOpen()
+        }
+        if (a == 'later') {
+            bx.remove();
+            return void setTimeout(() => segReview('Revisión de autos', segX()), 6e5)
+        }
+        if (a == 'skip')
+            return segQNext();
+        if (a == 'end') {
+            SEGQL = [];
+            return bx.remove()
+        }
+        if (it[0] == 'c') {
+            const c = (S.cfg.citas || []).find(x => x.id == it[1]);
+            if (!c)
+                return segQNext();
+            A[a == 'pres' ? 'cpres' : a == 'perd' ? 'cperd' : 'crep']({id: c.id});
+            return void setTimeout(() => {
+                if (c.hecha || Date.parse(c.iso) + 36e5 > Date.now())
+                    segQNext()
+            }, 1500)
+        }
+        const j = S.jobs.find(x => x.id == it[1]);
+        if (!j)
+            return segQNext();
+        const s = j.seg = j.seg || {}, k = a == 'k' ? b.dataset.k : s.k;
+        s.sin = a == 'sin' || s.k == k ? (s.sin || 0) + 1 : 0;
+        s.k = k;
+        s.ult = now();
+        ev(j, 'seguimiento', a == 'sin' ? 'Preguntado: sin novedades' : SEGE.find(x => x[0] == k)[1]);
+        saveJob(j);
+        segQNext()
+    });
+    /* el menú de abajo sigue funcionando: al tocarlo se cierra el seguimiento y se va a esa sección */
+    document.addEventListener('click', e => {
+        if (e.target.closest('#nav'))
+            document.getElementById('segp')?.remove()
+    }, true);
+    function segTick() {
+        const n = new Date(), d = n.getDay(), H = horario()[d];
+        if (!H || !H.on || !/^\d\d:\d\d$/.test(H.ci || ''))
+            return;
+        let L;
+        try {
+            L = JSON.parse(localStorage.lubri_segd || '{}')
+        } catch (e) {
+            L = {}
+        }
+        const key = dkey(n);
+        if (L.d !== key)
+            L = {d: key, k: []};
+        const [hh, mm] = H.ci.split(':').map(Number), m = n.getHours() * 60 + n.getMinutes(),
+            T = [['am', 570, 'Revisión de la mañana']];
+        if (d != 6)
+            T.push(['md', 750, 'Revisión antes de la colación']);
+        T.push(['ci', hh * 60 + mm - 60, 'Revisión de cierre · prepárate para salir']);
+        for (const [k, t, ttl] of T)
+            if (m >= t && m < t + 20 && !L.k.includes(k)) {
+                L.k.push(k);
+                try {
+                    localStorage.lubri_segd = JSON.stringify(L)
+                } catch (e) {}
+                const x = segX();
+                devPush('seg', ttl, x);
+                nlog('seg', ttl, x);
+                segReview(ttl, x)
+            }
+        const cp = segCitasPend().filter(c => !(L.c || []).includes(c.id));
+        if (cp.length && !document.getElementById('segbub')) {
+            L.c = (L.c || []).concat(cp.map(c => c.id));
+            try {
+                localStorage.lubri_segd = JSON.stringify(L)
+            } catch (e) {}
+            devPush('seg', 'Cita sin cerrar', 'Pasó más de una hora de la cita y sigue abierta: ¿vino, no vino o la reprogramaste?');
+            SEGQL = cp.map(c => ['c', c.id]);
+            SEGI = -1;
+            segQNext()
+        }
+    }
+    /* la burbuja de Lubia se centra sobre el primer botón del menú inferior (Dashboard), sea cual sea el ancho de la ventana */
+    function segFab() {
+        const b = document.querySelector('#nav button'), n = document.getElementById('nav');
+        if (!b || !n)
+            return;
+        const r = b.getBoundingClientRect(), t = n.getBoundingClientRect(), st = document.documentElement.style;
+        st.setProperty('--fabl', Math.round(r.left + r.width / 2 - 29) + 'px');
+        st.setProperty('--fabb', Math.round(innerHeight - t.top + 22) + 'px')
+    }
+    setInterval(segFab, 700);
+    addEventListener('resize', segFab);
+    document.head.insertAdjacentHTML('beforeend', `<style id="seg-ui">
+#aifab{position:fixed!important;left:var(--fabl,max(calc(12px + env(safe-area-inset-left,0px)),calc(50vw - 228px)))!important;bottom:var(--fabb,calc(var(--nh,78px) + 8px))!important;width:58px;height:58px;border:0!important;background:#fff;--c1:#3D6BF2;--c2:#FFA928;box-shadow:0 8px 22px -6px #3D6BF2,0 0 0 2px rgba(255,255,255,.9)!important}
+#segbub{position:fixed;z-index:31;left:calc(var(--fabl,12px) + 66px);bottom:var(--fabb,calc(var(--nh,78px) + 8px));max-width:min(280px,calc(100vw - 100px));text-align:left;background:#fff;color:#1C2633;border:1.5px solid #D6DBE4;border-radius:16px 16px 16px 4px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:2px;font-size:13px;animation:lvbn .3s ease}
+#segp{position:fixed;inset:0;z-index:46;background:#FCFCFC;overflow-y:auto}
+.sg-in{max-width:480px;margin:0 auto;padding:env(safe-area-inset-top,0px) 12px 40px}
+.sg-h{display:flex;align-items:center;gap:8px;padding:12px 0}.sg-h h1{flex:1;font-size:18px;margin:0}.sg-h button{border:1.25px solid #D6DBE4;background:#fff;border-radius:10px;padding:6px 10px}
+.sg-r{padding:8px 2px 12px;color:#5f6b7a}.sgc{background:#fff;border:1.25px solid #D6DBE4;border-radius:14px;padding:12px;margin-bottom:10px}.sgc.al{border-color:#B60802}
+.sgt{display:flex;flex-direction:column}.sgt b{font-size:17px}.sgm{font-size:12px;color:#5f6b7a;margin-top:3px}.rj{color:#B60802}.sga{background:#fdeceb;color:#B60802;border-radius:8px;padding:6px 8px;margin-top:8px;font-size:12px}
+.sgq,.sgb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sgq button,.sgb button{border:1.25px solid #D6DBE4;background:#fff;border-radius:999px;padding:6px 10px;font-size:12px;display:inline-flex;align-items:center;gap:4px}.sgq button.on{background:#1C2633;color:#fff;border-color:#1C2633}
+.sgc{padding:8px}.sgc .sgr{margin:0 0 6px}.sgc .sgm,.sgc .sga,.sgc .sgq,.sgc .sgb{margin-left:4px;margin-right:4px}.sgb button{border-radius:10px;padding:9px 10px;font-weight:600;flex:1;justify-content:center}.sgb .sgn{background:#F1F3F7;color:#1C2633}.sgb .sgw{background:#12B76A;border-color:#12B76A;color:#fff}.sgb .sgl{background:#fff;border:2px solid #3D6BF2;color:#3D6BF2}.sgb .sgo{background:#1C2633;border-color:#1C2633;color:#fff}.sgb .sg-mb{width:18px;height:18px}
+#aichat{z-index:50!important}#segbub.seg-q{max-width:min(340px,calc(100vw - 100px));cursor:default;gap:4px}#segbub.seg-q small{color:#5f6b7a;font-size:11px}#segbub.seg-q b{font-size:14px}.sg-h .sg-lb{width:36px;height:36px;padding:0;border:0;--c1:#3D6BF2;--c2:#FFA928}.sg-mb{width:16px;height:16px;display:inline-block;--c1:#3D6BF2;--c2:#FFA928}.sgt b .material-symbols-outlined{vertical-align:-5px;font-size:20px}
+#segp{inset:0 0 var(--nh,78px) 0!important}.sgb{display:grid;grid-template-columns:1fr 1fr}.sgb button{min-width:0;width:100%;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px}.sg-h .sg-lb{border-radius:50%!important;flex:none}.sg-mb,.sgb .sg-mb{width:20px!important;height:20px!important;border-radius:50%;background:conic-gradient(#3D6BF2,#9DB6FF,#FFA928,#3D6BF2)!important;animation:lvspin 4s linear infinite;flex:none;display:inline-block;padding:0}
+body:has(#segp) #aifab{visibility:hidden!important}.sg-h{gap:4px}.sg-ic{border:0!important;background:none!important;padding:8px!important;border-radius:50%!important;display:inline-flex}.sgs{display:flex;background:#F1F3F7;border-radius:12px;padding:3px;margin:2px 0 6px}.sgs button{flex:1;border:0;background:none;padding:8px;border-radius:10px;font-weight:600;color:#5f6b7a}.sgs button.on{background:#fff;color:#1C2633;box-shadow:0 1px 4px rgba(0,0,0,.12)}.sglb{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:14px;padding:12px;margin:0 0 4px;background:linear-gradient(120deg,#EEF3FF,#FFF4E0)}.sglb span{flex:1;display:flex;flex-direction:column}.sglb small{color:#5f6b7a;font-size:12px}.sglb .sg-mb{width:34px!important;height:34px!important}.sgdm{border:0;background:none;color:#3D6BF2;font-weight:600;padding:2px 4px 10px}
+</style>`);
     function rqTick() {
         if (MODO == 'sala')
             return;
         const now = Date.now();
         try {
-            cierreTick()
+            cierreTick();
+            segTick()
         } catch (e) {}
         const D1 = dueRecs().map(x => ({
                 k: x.r.id,
@@ -31093,6 +31396,7 @@ Reglas: copia el texto tal como se ve; si no se lee o no está en la foto deja "
             nlSave();
             render(1)
         },
+        segopen: () => segOpen(),
         nhor: () => {
             S.cx.hor = true;
             A.go({
@@ -36525,6 +36829,7 @@ Reglas: "patente" va en MAYÚSCULAS, sin espacios, puntos ni guiones (ejemplo: B
                         return;
                     if (--LV.pend <= 0) {
                         LV.pend = 0;
+                        LV.idle = Date.now();
                         LV.speaking = 0;
                         LV.cap = '';
                         lvSync();
@@ -36535,17 +36840,8 @@ Reglas: "patente" va en MAYÚSCULAS, sin espacios, puntos ni guiones (ejemplo: B
             if (LV.voice)
                 u.voice = LV.voice;
             u.rate = 1.04;
-            u.onstart = () => {
-                LV.cap = c;
-                LV.bi = 0;
-                lvSync();
-                lvFollow(1)
-            };
-            u.onboundary = e => {
-                LV.lvl = Math.max(LV.lvl, .8);
-                if (g !== LV.gen || !LV.speaking || LV.cap !== c)
-                    return;
-                LV.bi = e.charIndex || 0;
+            const upd = bi => {
+                LV.bi = bi;
                 const w = /\S+/.exec(c.slice(LV.bi)),
                     L = LV.wl || [];
                 if (w && L.length) {
@@ -36560,14 +36856,57 @@ Reglas: "patente" va en MAYÚSCULAS, sin espacios, puntos ni guiones (ejemplo: B
                 lvSet('lv-t', lvCapHTML(c));
                 lvFollow()
             };
-            u.onend = done;
-            u.onerror = done;
+            /* Safari a veces no manda las marcas de palabra: si no llegan, el subtítulo avanza por tiempo para que no se quede pegado */
+            u.onstart = () => {
+                LV.cap = c;
+                LV.bi = 0;
+                lvSync();
+                lvFollow(1);
+                const t0 = Date.now();
+                clearInterval(u._iv);
+                u._iv = setInterval(() => {
+                    if (g !== LV.gen || !LV.speaking || LV.cap !== c)
+                        return clearInterval(u._iv);
+                    if (u._b)
+                        return;
+                    const e = c.lastIndexOf(' ', Math.min(c.length - 1, Math.floor((Date.now() - t0) / 1000 * 14.5))) + 1;
+                    if (e > (LV.bi || 0))
+                        upd(e)
+                }, 300)
+            };
+            u.onboundary = e => {
+                u._b = 1;
+                LV.lvl = Math.max(LV.lvl, .8);
+                if (g !== LV.gen || !LV.speaking || LV.cap !== c)
+                    return;
+                upd(e.charIndex || 0)
+            };
+            u.onend = u.onerror = () => {
+                clearInterval(u._iv);
+                done()
+            };
             LV.pend++;
             speechSynthesis.speak(u)
         }
         LV.speaking = 1;
         lvStopRec();
-        lvSync()
+        lvSync();
+        /* guardia: si la voz del navegador se detiene a medias (pasa en Safari), reanuda o cierra el turno */
+        clearInterval(LV._wd);
+        LV._wd = setInterval(() => {
+            if (g !== LV.gen || !LV.pend)
+                return clearInterval(LV._wd);
+            if (speechSynthesis.paused)
+                speechSynthesis.resume();
+            if (!speechSynthesis.speaking && !speechSynthesis.pending) {
+                clearInterval(LV._wd);
+                LV.pend = 0;
+                LV.speaking = 0;
+                LV.cap = '';
+                lvSync();
+                lvNext()
+            }
+        }, 2000)
     }
     function lvStream(m) {
         if (!AI.voice || !LV.on || !LV.spk)
@@ -36583,6 +36922,7 @@ Reglas: "patente" va en MAYÚSCULAS, sin espacios, puntos ni guiones (ejemplo: B
         }
     }
     function lvOnMsg(m) {
+        LV.idle = Date.now();
         const rest = m && m.text ? m.text.slice(m.sp || 0) : '';
         if (AI.voice && rest.trim())
             lvSay(rest)
@@ -36609,6 +36949,7 @@ Reglas: "patente" va en MAYÚSCULAS, sin espacios, puntos ni guiones (ejemplo: B
         if (!SR)
             return;
         const r = new SR();
+        LV.idle = LV.idle || Date.now();
         let got = '';
         r.lang = 'es-CL';
         r.interimResults = true;
@@ -36622,6 +36963,7 @@ Reglas: "patente" va en MAYÚSCULAS, sin espacios, puntos ni guiones (ejemplo: B
                     fin = true
             }
             LV.interim = t.trim();
+            LV.idle = Date.now();
             LV.lvl = Math.max(LV.lvl, .5 + Math.random() * .4);
             if (fin)
                 got = t.trim();
@@ -36641,13 +36983,13 @@ Reglas: "patente" va en MAYÚSCULAS, sin espacios, puntos ni guiones (ejemplo: B
             const txt = (got || LV.interim || '').trim();
             LV.interim = '';
             if (txt.length > 1) {
-                LV.empty = 0;
+                LV.empty = 0; LV.idle = Date.now();
                 lvSync();
                 lvHandle(txt);
                 return
             }
-            LV.empty++;
-            if (LV.empty >= 4)
+            /* conversación continua: sigue escuchando hasta que pase 1 minuto sin que hables ni responda Lubia */
+            if (Date.now() - (LV.idle || Date.now()) >= 6e4)
                 LV.paused = 1;
             lvSync();
             if (!LV.paused)
@@ -36909,7 +37251,7 @@ Reglas: "patente" va en MAYÚSCULAS, sin espacios, puntos ni guiones (ejemplo: B
         LV.on = 1;
         LV.mute = 0;
         LV.paused = 0;
-        LV.empty = 0;
+        LV.empty = 0; LV.idle = Date.now();
         LV.interim = '';
         LV.since = AI.seq;
         LV.hx = 0;
@@ -36971,7 +37313,7 @@ Reglas: "patente" va en MAYÚSCULAS, sin espacios, puntos ni guiones (ejemplo: B
         }
         LV.mute = 0;
         LV.paused = 0;
-        LV.empty = 0;
+        LV.empty = 0; LV.idle = Date.now();
         lvSync();
         lvNext()
     }
@@ -36979,7 +37321,7 @@ Reglas: "patente" va en MAYÚSCULAS, sin espacios, puntos ni guiones (ejemplo: B
         if (LV.mute || LV.paused) {
             LV.mute = 0;
             LV.paused = 0;
-            LV.empty = 0;
+            LV.empty = 0; LV.idle = Date.now();
             lvSync();
             lvNext()
         } else {
@@ -37131,7 +37473,8 @@ Reglas: "patente" va en MAYÚSCULAS, sin espacios, puntos ni guiones (ejemplo: B
         f.className = 'aifab';
         f.title = 'Asistente IA';
         f.setAttribute('aria-label', 'Asistente IA');
-        f.innerHTML = ic('auto_awesome');
+        f.classList.add('lv-ball');
+        f.innerHTML = '';
         const p = document.createElement('div');
         p.id = 'aichat';
         p.setAttribute('role', 'dialog');
