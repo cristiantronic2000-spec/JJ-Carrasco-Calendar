@@ -197,6 +197,19 @@ main .card,main .sb,main .tabs{margin-bottom:14px}
 .gi i{color:var(--mu);font-size:12px}
 .glib{border:1px dashed #9BB0D6;background:#F5F8FE;color:var(--az);border-radius:10px;min-height:44px;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-weight:600}
 .gr.oc .glib{background:transparent;font-weight:500}
+.linea{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.cb{display:flex;gap:12px;align-items:center;background:#EEF0F4;border:1px solid var(--ln);border-left:5px solid var(--vi);border-radius:12px;padding:10px 12px;cursor:pointer}
+.cb.ok{border-left-color:var(--ok)}.cb.no{opacity:.55}
+.cb .ch{font-weight:800;color:var(--az);min-width:58px;line-height:1.2}.cb .ch small{display:block;font-weight:500;color:var(--mu);font-size:12px}
+.cb .cx{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.lib{border:1px dashed #9BB0D6;background:#fff;color:var(--az);border-radius:12px;min-height:44px;padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:6px;font-weight:600;text-align:left}
+.row .det{color:var(--mu);font-size:13px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.row .det .ms,.row .detx .ms{font-size:14px}
+.row .detx{background:#F4F6FA;border-radius:10px;padding:8px 10px;white-space:pre-line}
+textarea.in{resize:none;min-height:72px;overflow:hidden;field-sizing:content}
+.acts.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.acts.g2>*{justify-content:center;text-align:center;white-space:nowrap;font-size:13.5px;padding-left:8px;padding-right:8px}
+.acts .ok{color:var(--ok)}
 .tag.mk{background:#F1F3F7;color:var(--tx);display:inline-flex;align-items:center;gap:3px}
 .tag.mk .ms{font-size:15px}
 </style>
@@ -501,7 +514,8 @@ const dayDiff = iso => Math.round((new Date(iso).setHours(0, 0, 0, 0) - new Date
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const cmpS = (a, b) => String(a || '').localeCompare(String(b || ''));
-const usrMail = u => String(u || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9._-]/g, '') + AUTH_DOM;
+const usrMail = u => String(u || '').trim().toLowerCase().replace(/@lubhub\.app$/, '')   // si escriben el correo completo, se usa solo el usuario
+  .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9._-]/g, '') + AUTH_DOM;
 const plate = p => patenteNorm(p) ? `<span class="pl"><small>CHILE</small><b>${esc(patenteFormato(p))}</b></span>` : '';
 const manana9 = () => { const x = new Date(); x.setDate(x.getDate() + 1); x.setHours(9, 0, 0, 0); return x };
 function toast(i, t) { const e = $('#toast'); e.innerHTML = ic(i) + '<span>' + esc(t) + '</span>'; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2800) }
@@ -666,7 +680,7 @@ const dataRec = x => `data-t="${x.t}" data-id="${esc(x.id)}" data-j="${esc(x.jid
 function mensajeCita(x) {
   /* Solo lo que el cliente necesita confirmar: sus datos, la patente, el motivo principal y cómo llegar.
      Nunca el detalle ni la nota (son internos). Sin emojis ni símbolos raros: en algunos teléfonos salen como «?». */
-  const d = new Date(x.iso), L = LOCAL(), motivo = servNom(x) || x.mot || '', pat = patenteNorm(x.pat) ? patenteFormato(x.pat).replace(/·/g, '-') : '';
+  const d = new Date(x.iso), L = LOCAL(), motivo = x.mot || servNom(x) || '', pat = patenteNorm(x.pat) ? patenteFormato(x.pat).replace(/·/g, '-') : '';
   return [`Hola${x.cli ? ' ' + x.cli.split(' ')[0] : ''}, le confirmamos su hora en ${L.nombre}.`, '',
     `Fecha: ${DIAS[d.getDay()].replace(/^./, c => c.toUpperCase())} ${d.getDate()} de ${MESES[d.getMonth()].toLowerCase()} de ${d.getFullYear()}, a las ${hm(x.iso)}`,
     x.cli ? `Nombre: ${x.cli}` : null, x.rut ? `RUT: ${rutFormato(x.rut)}` : null, pat ? `Patente: ${pat}` : null, motivo ? `Motivo: ${motivo}` : null, '',
@@ -676,32 +690,37 @@ const marcaTag = x => { if (!patenteNorm(x.pat)) return ''; const t = marcaTxt(x
 function fila(x, conFecha) {
   const op = S.open === x.t + x.id;
   const tipo = {cita: '<span class="tag vi">Cita</span>' + (servNom(x) ? `<span class="tag sv">${ic('build')} ${esc(servNom(x))}</span>` : ''), rg: '<span class="tag ce">Recordatorio</span>', ro: '<span class="tag ce">Recordatorio de orden</span>', rea: '<span class="tag na">Reapertura</span>'}[x.t];
-  const est = x.t === 'cita' ? (x.estado === 'perdida' ? '<span class="tag late">No se presentó</span>' : x.done ? '<span class="tag ok">Se presentó</span>' : '') : (x.done && x.t !== 'rea' ? '<span class="tag ok">Hecho</span>' : '');
+  const est = x.t === 'cita' ? (x.estado === 'perdida' ? '<span class="tag late">No vino</span>' : x.done ? '<span class="tag ok">Se presentó</span>' : '') : (x.done && x.t !== 'rea' ? '<span class="tag ok">Hecho</span>' : '');
   const conocido = x.t === 'cita' && ordenesDe(x.pat).length ? `<span class="tag">${ic('link')} Cliente conocido</span>` : '';
-  const l2 = [x.cli, x.rut && rutFormato(x.rut), x.ot && 'OT ' + x.ot, x.mot, x.nota].filter(Boolean).map(esc).join(' · ');
+  const l2 = x.t === 'cita' ? [x.cli && `<b>${esc(x.cli)}</b>`, x.mot && normTxt(x.mot) !== normTxt(servNom(x)) && esc(x.mot)].filter(Boolean).join(' · ') + (x.nota && !op ? `<div class="det">${ic('lock')} ${esc(x.nota)}</div>` : '')
+    : [x.cli, x.rut && rutFormato(x.rut), x.ot && 'OT ' + x.ot, x.mot, x.nota].filter(Boolean).map(esc).join(' · ');
   let acts = '';
-  if (!op && x.t === 'cita' && !x.done && x.estado !== 'perdida' && whatsappNum(x.tel)) acts = `<div class="acts"><a class="wa" href="https://wa.me/${whatsappNum(x.tel)}?text=${encodeURIComponent(mensajeCita(x))}" target="_blank" rel="noopener">${ic('chat')} Confirmar por WhatsApp</a><a href="tel:+${whatsappNum(x.tel)}">${ic('call')} Llamar</a></div>`;
+  if (!op && x.t === 'cita' && !x.done && x.estado !== 'perdida' && whatsappNum(x.tel)) acts = `<div class="acts g2"><a class="wa" href="https://wa.me/${whatsappNum(x.tel)}?text=${encodeURIComponent(mensajeCita(x))}" target="_blank" rel="noopener">${ic('chat')} WhatsApp</a><a href="tel:+${whatsappNum(x.tel)}">${ic('call')} Llamar</a></div>`;
   if (op) {
     if (x.t === 'cita') {
       const w = whatsappNum(x.tel), d = new Date(x.iso);
       const msg = mensajeCita(x);
-      acts = `${x.km ? `<div class="l2">${ic('speed')} ${esc(Number(x.km).toLocaleString('es-CL'))} km</div>` : ''}${x.recom ? `<div class="l2">${ic('tips_and_updates')} Para la próxima: ${esc(x.recom)}</div>` : ''}${x.dir ? `<div class="l2">${ic('home')} Cliente: ${esc(x.dir)}</div>` : ''}${x.creadoPor ? `<div class="l2">${ic('person')} Agendada por ${esc(x.creadoPor)}</div>` : ''}<div class="l2">${ic('location_on')} <a href="${esc(linkMapa())}" target="_blank" rel="noopener">${esc(LOCAL().direccion)}</a></div><div class="acts">${!x.done ? `<button data-a="citaEstado" data-v="presento" data-id="${esc(x.id)}">${ic('how_to_reg')} Se presentó</button><button data-a="citaEstado" data-v="perdida" data-id="${esc(x.id)}">${ic('person_off')} No se presentó</button>` : `<button data-a="citaEstado" data-v="" data-id="${esc(x.id)}">${ic('undo')} Reabrir</button>`}${w ? `<a class="wa" href="https://wa.me/${w}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ic('chat')} Confirmar por WhatsApp</a><a href="tel:+${w}">${ic('call')} Llamar</a>` : ''}<button data-a="citaIcs" data-id="${esc(x.id)}">${ic('event_available')} A mi calendario</button><button data-a="citaEditar" data-id="${esc(x.id)}">${ic('edit')} Editar</button><button class="del" data-a="citaBorrar" data-id="${esc(x.id)}">${ic('delete')} Eliminar</button></div>`;
+      acts = `${x.rut ? `<div class="l2">${ic('badge')} RUT ${esc(rutFormato(x.rut))}</div>` : ''}${x.nota ? `<div class="l2 detx">${ic('lock')} <b>Detalle:</b> ${esc(x.nota)}</div>` : ''}${x.km ? `<div class="l2">${ic('speed')} ${esc(Number(x.km).toLocaleString('es-CL'))} km</div>` : ''}${x.recom ? `<div class="l2">${ic('tips_and_updates')} Para la próxima: ${esc(x.recom)}</div>` : ''}${x.dir ? `<div class="l2">${ic('home')} Cliente: ${esc(x.dir)}</div>` : ''}${x.creadoPor ? `<div class="l2">${ic('person')} Agendada por ${esc(x.creadoPor)}</div>` : ''}<div class="l2">${ic('location_on')} <a href="${esc(linkMapa())}" target="_blank" rel="noopener">${esc(LOCAL().direccion)}</a></div><div class="acts g2">${w ? `<a class="wa" href="https://wa.me/${w}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ic('chat')} WhatsApp</a><a href="tel:+${w}">${ic('call')} Llamar</a>` : ''}${!x.done && x.estado !== 'perdida' ? `<button data-a="citaEstado" data-v="perdida" data-id="${esc(x.id)}">${ic('person_off')} No vino</button><button class="ok" data-a="citaEstado" data-v="presento" data-id="${esc(x.id)}">${ic('how_to_reg')} Se presentó</button>` : `<button style="grid-column:1/-1" data-a="citaEstado" data-v="" data-id="${esc(x.id)}">${ic('undo')} Reabrir</button>`}<button data-a="citaIcs" data-id="${esc(x.id)}">${ic('event_available')} Calendario</button><button data-a="citaReag" data-id="${esc(x.id)}">${ic('event_repeat')} Reagendar</button>${patenteNorm(x.pat) || rutValido(x.rut) ? `<button style="grid-column:1/-1" data-a="verCliente" data-p="${esc(patenteNorm(x.pat))}" data-r="${esc(rutValido(x.rut) ? rutLimpio(x.rut) : '')}">${ic('person_search')} Ver historial del cliente</button>` : ''}<button data-a="citaEditar" data-id="${esc(x.id)}">${ic('edit')} Editar</button><button class="del" data-a="citaBorrar" data-id="${esc(x.id)}">${ic('delete')} Eliminar</button></div>`;
     } else if (x.t === 'rg' || x.t === 'ro') {
       acts = `<div class="acts"><button data-a="recHecho" ${dataRec(x)}>${ic(x.done ? 'undo' : 'check')} ${x.done ? 'Pendiente' : 'Hecho'}</button>${!x.done ? `<button data-a="recPosponer" data-m="60" ${dataRec(x)}>${ic('snooze')} +1 h</button><button data-a="recPosponer" data-m="manana" ${dataRec(x)}>${ic('wb_sunny')} Mañana 9:00</button>` : ''}<button data-a="recEditar" ${dataRec(x)}>${ic('edit')} Editar</button><button class="del" data-a="recBorrar" ${dataRec(x)}>${ic('delete')} Eliminar</button></div>`;
     } else acts = '<div class="acts mut">Las reaperturas se crean y cierran desde la orden.</div>';
-    if (patenteNorm(x.pat) || rutValido(x.rut)) acts += `<div class="acts"><button data-a="verCliente" data-p="${esc(patenteNorm(x.pat))}" data-r="${esc(rutValido(x.rut) ? rutLimpio(x.rut) : '')}">${ic('person_search')} Ver historial del cliente</button></div>`;
+    if (x.t !== 'cita' && (patenteNorm(x.pat) || rutValido(x.rut))) acts += `<div class="acts"><button data-a="verCliente" data-p="${esc(patenteNorm(x.pat))}" data-r="${esc(rutValido(x.rut) ? rutLimpio(x.rut) : '')}">${ic('person_search')} Ver historial del cliente</button></div>`;
   }
   return `<div class="row t-${x.t}${x.done ? ' dn' : ''}" role="button" tabindex="0" aria-expanded="${op}" data-a="abrir" data-k="${esc(x.t + x.id)}"><div class="hr">${hm(x.iso)}${conFecha ? `<div class="mut" style="font-weight:500;font-size:11px">${esc(fDia(x.iso))}</div>` : ''}</div><div class="bx"><div class="l1">${tipo}${plate(x.pat)}${marcaTag(x)}${tagFecha(x.iso, x.done)}${est}${paraTag(x)}${conocido}</div><div class="l2">${l2 || '<i>Sin detalle</i>'}</div>${acts}</div></div>`;
 }
 /* Grilla del día: cada media hora del horario; lo ocupado en gris con sus citas; tocar una hora libre abre «Nueva cita» a esa hora */
 function grillaDia(fecha) {
   const H = horarioDe(fecha); if (!H) return `<div class="estado mini">${ic('event_busy')}Ese día el taller está cerrado.</div>`;
-  const C = citasDelDia(fecha), ahora = new Date(), esHoy = fecha === dkey(ahora), mAhora = ahora.getHours() * 60 + ahora.getMinutes();
-  let h = '<div class="grilla">';
-  for (let t = H[0]; t < H[1]; t += 30) {
-    const en = C.filter(x => { const i = minDe(x.iso); return i < t + 30 && t < i + durDe(x) }), pasado = esHoy && t + 30 <= mAhora;
-    h += `<div class="gr${en.length ? ' oc' : ''}${pasado ? ' pa' : ''}"><b>${aHora(t)}</b><div class="gc">${en.map(x => `<span class="gi" role="button" tabindex="0" data-a="verEnLista" data-k="cita${esc(x.id)}">${plate(x.pat)} ${esc(servNom(x) || x.mot || x.cli || 'Cita')}${minDe(x.iso) === t || (minDe(x.iso) > t && minDe(x.iso) < t + 30) ? '' : ' <i>(sigue)</i>'}</span>`).join('')}${pasado ? '' : `<button class="glib" data-a="nuevaCita" data-dt="${fecha}T${aHora(t)}">${ic('add')} ${en.length ? 'Agregar otra' : 'Libre: agendar'}</button>`}</div></div>`;
+  const C = citasDelDia(fecha).sort((a, b) => cmpS(a.iso, b.iso)), ahora = new Date(), esHoy = fecha === dkey(ahora), mAhora = ahora.getHours() * 60 + ahora.getMinutes();
+  const bloques = C.map(x => ({x, i: minDe(x.iso), f: Math.min(minDe(x.iso) + durDe(x), 24 * 60)}));
+  let h = '<div class="linea">', t = H[0];
+  const libre = (a, b) => { if (b - a < 15 || (esHoy && b <= mAhora)) return ''; const a2 = esHoy ? Math.max(a, Math.ceil(mAhora / 15) * 15) : a; return b - a2 >= 15 ? `<button class="lib" data-a="nuevaCita" data-dt="${fecha}T${aHora(a2)}">${ic('add')} Libre de ${aHora(a2)} a ${aHora(b)}</button>` : '' };
+  for (const b of bloques) {
+    if (b.i > t) h += libre(t, Math.min(b.i, H[1]));
+    h += `<div class="cb${b.x.estado === 'perdida' ? ' no' : b.x.hecha ? ' ok' : ''}" role="button" tabindex="0" data-a="verEnLista" data-k="cita${esc(b.x.id)}"><div class="ch">${aHora(b.i)}<small>a ${aHora(b.f)}</small></div><div class="cx">${plate(b.x.pat)}<span>${esc(servNom(b.x) || b.x.mot || b.x.cli || 'Cita')}</span></div></div>`;
+    t = Math.max(t, b.f);
   }
+  if (t < H[1]) h += libre(t, H[1]);
   return h + '</div>';
 }
 /* Resumen del día elegido: citas, cuántas faltan, cuántas llegaron y cuántas no */
@@ -773,6 +792,15 @@ const elegirPersona = () => { const P = personas().sort((a, b) => String(a.nombr
   <div class="btns" style="flex-direction:column">${P.map(p => `<button class="btn${p.id === act ? ' az' : ''}" data-a="usarPersona" data-id="${esc(p.id)}">${ic(p.id === act ? 'check_circle' : 'person')} ${esc(p.nombre)}</button>`).join('') || '<p class="mut">Todavía no hay personas. Agréguelas en Configuración.</p>'}</div>
   <div class="acts"><button data-a="irConfig">${ic('person_add')} Agregar persona (Configuración)</button></div>
   ${act ? '<div class="btns"><button class="btn" data-a="cerrar">Cerrar</button></div>' : ''}</div></div>` };
+/* Reagendar: elegir otro día y una hora libre para el mismo servicio; la cita se mueve con todos sus datos */
+const proximoDiaAbierto = desde => { const d = new Date(desde); for (let i = 1; i <= 14; i++) { d.setDate(d.getDate() + 1); if (horarioDe(dkey(d))) return dkey(d) } return dkey(new Date(desde)) };
+const reagendar = m => { const c = citaPorId(m.id) || {}, sv = servDe(c.serv), H = horarioDe(m.fecha);
+  const L = !H ? [] : sv ? horasLibres(m.fecha, sv.id, c.id) : (() => { const r = []; for (let t = H[0]; t < H[1]; t += 30) r.push(aHora(t)); return r })();
+  return `<div class="bd" data-a="fondo"><div class="box" role="dialog" aria-modal="true" aria-label="Reagendar cita"><h3>Reagendar cita</h3><p class="mut">${esc([c.pat && patenteFormato(c.pat), c.cli, servNom(c) || c.mot].filter(Boolean).join(' · '))}<br>Hora actual: ${esc(fDia(c.iso))} a las ${esc(hm(c.iso))}</p>
+  <div class="lbl">${ic('calendar_month')} Nuevo día</div><input class="in" type="date" id="rfecha" value="${esc(m.fecha)}">
+  <div class="lbl">${ic('schedule')} ${sv ? 'Horas libres para ' + esc(sv.nombre.toLowerCase()) : 'Hora'}</div>
+  ${!H ? `<div class="mut">${ic('event_busy')} Ese día el taller está cerrado.</div>` : !L.length ? `<div class="lk warn">${ic('event_busy')} No quedan horas libres ese día. Pruebe otro.</div>` : `<div class="chips horas">${L.map(h => `<button type="button" data-a="reagHora" data-h="${h}"${S.guardando ? ' disabled' : ''}>${h}</button>`).join('')}</div>`}
+  <div class="btns"><button class="btn" data-a="cerrar">Cancelar</button></div></div></div>` };
 const renombrar = m => `<div class="bd" data-a="fondo"><div class="box" role="dialog" aria-modal="true" aria-label="Cambiar nombre"><h3>Cambiar nombre</h3><label class="lbl" for="rnom">Nombre</label><input class="in" id="rnom" value="${esc(m.nom)}"><label class="lbl" for="rape">Apellido</label><input class="in" id="rape" value="${esc(m.ape)}"><div class="btns"><button class="btn" data-a="cerrar">Cancelar</button>${btnGuardar('perRenombrarOk', 'Guardar')}</div></div></div>`;
 function vBuscar() {
   return `<div class="tabs"><button data-a="ir" data-v="cal">${ic('arrow_back')} Volver</button></div><div class="sb"><input class="in" id="bq" placeholder="Patente, RUT, nombre o teléfono" value="${esc(S.q)}" autocomplete="off" aria-label="Buscar cliente"></div><div id="bres">${resBuscar()}</div>`;
@@ -850,7 +878,13 @@ const SERVICIOS = [
   {id: 'meca', nombre: 'Mecánica general', dur: 120, cap: 2, max: 2},
   {id: 'otro', nombre: 'Otro', dur: 60, cap: null, max: null}
 ];
+/* Catálogo de servicios de la app antigua (CAT_BASE), por grupos: código:nombre:minutos. El grupo define la regla de capacidad. */
+const CAT_ANTIGUO = "Lubricación=ACEITE_MOTOR:Aceite motor:45,ACEITE_CAJA:Aceite caja:60,ACEITE_DIFERENCIAL:Aceite diferencial:40,ENGRASE:Engrase general:20,NIVELES:Revisión de niveles:15;Filtros=FILTRO_ACEITE:Filtro aceite:10,FILTRO_AIRE:Filtro aire motor:10,FILTRO_COMBUSTIBLE:Filtro combustible:20,FILTRO_POLEN:Filtro polen:10,FILTROS_REVISION:Inspección de filtros:10;Frenos=FRENO_PASTILLAS:Pastillas:60,FRENO_DISCOS:Discos:90,FRENO_RECTIFICACION:Rectificación discos:60,FRENO_BANDAS:Bandas/balatas:60,FRENO_LIQUIDO:Líquido de frenos:40,FRENO_REVISION:Inspección frenos:20;Neumáticos=ALINEACION:Alineación:45,BALANCEO:Balanceo:30,ROTACION:Rotación neumáticos:25,MONTAJE:Montaje neumático:30,NEUM_REVISION:Revisión presión y desgaste:15;Suspensión=AMORTIGUADORES:Amortiguadores:120,ROTULAS:Rótulas/terminales:90,TREN_DELANTERO:Revisión tren delantero:30;Motor=BUJIAS:Bujías:40,CORREA_DIST:Correa distribución:240,INYECTORES:Limpieza inyectores:60,RECT_MOTOR:Rectificación motor:480,MOTOR_REVISION:Revisión de motor:30;Refrigeración=REFRIGERANTE:Refrigerante:45,TERMOSTATO:Termostato:60,REFRIG_REVISION:Revisión de refrigeración:20;Eléctrico=BATERIA:Batería:20,AMPOLLETAS:Ampolletas:15,ALTERNADOR:Revisión alternador:30;Diagnóstico=ESCANER:Escáner:30,PRE_VIAJE:Revisión pre-viaje:40;Climatización=AC_RECARGA:Recarga A/C:60,AC_REVISION:Revisión A/C:20";
+const REGLA_GRUPO = {'Lubricación': 'aceite', 'Filtros': 'aceite', 'Frenos': 'frenos', 'Diagnóstico': 'scan', 'Suspensión': 'meca', 'Motor': 'meca'};
+const GRUPOS_SERV = CAT_ANTIGUO.split(';').map(g => { const [n, L] = g.split('='); return {n, items: L.split(',').map(x => { const [c, nom, min] = x.split(':'); return {id: 'c_' + c, nombre: nom, dur: Math.max(30, Math.ceil(+min / 15) * 15), grupo: n} })} });
+for (const g of GRUPOS_SERV) for (const it of g.items) { const r = SERVICIOS.find(x => x.id === REGLA_GRUPO[g.n]); SERVICIOS.splice(SERVICIOS.length - 1, 0, {...it, regla: r ? r.id : 'libre', cap: r ? r.cap : 2, max: r ? r.max : null}) }
 const servDe = id => SERVICIOS.find(x => x.id === id) || null;
+const reglaDe = id => { const s = servDe(id); return s ? (s.regla || s.id) : '' };
 const servNom = c => !c?.serv ? '' : c.serv === 'otro' ? (c.servTxt || 'Otro') : servDe(c.serv)?.nombre || '';
 /* Horario: 0 = domingo … 6 = sábado. Atención de corrido, sin colación. */
 const HORARIO = {1: ['09:00', '17:45'], 2: ['09:00', '17:45'], 3: ['09:00', '17:45'], 4: ['09:00', '17:45'], 5: ['09:00', '17:00'], 6: ['09:00', '13:00']};
@@ -861,8 +895,9 @@ const minDe = iso => { const d = new Date(iso); return d.getHours() * 60 + d.get
 const durDe = c => c.dur || servDe(c.serv)?.dur || 60;
 /* Horas en que todavía cabe el servicio ese día (cada 15 min): dentro del horario, con lugar a la vez y sin pasar el máximo del día */
 function horasLibres(fecha, servId, sinId) {
-  const H = horarioDe(fecha), sv = servDe(servId); if (!H || !sv) return [];
-  const C = citasDelDia(fecha, sinId).filter(x => x.serv === sv.id);
+  const H = horarioDe(fecha), sv0 = servDe(servId); if (!H || !sv0) return [];
+  const base0 = servDe(reglaDe(servId)) || sv0, sv = {...sv0, cap: base0.cap, max: base0.max};
+  const C = citasDelDia(fecha, sinId).filter(x => reglaDe(x.serv) === reglaDe(sv.id));
   if (sv.max && C.length >= sv.max) return [];
   const ahora = new Date(), esHoy = fecha === dkey(ahora), minAhora = ahora.getHours() * 60 + ahora.getMinutes(), L = [];
   for (let t = H[0]; t + sv.dur <= H[1]; t += 15) {
@@ -892,7 +927,7 @@ function formCita(m) {
   if (marcaCat(m.marca) && !MODELOS_API[marcaCat(m.marca)]) setTimeout(() => modelosCargar(m.marca), 0);
   const v = k => esc(m[k] || ''), J = ordenesDe(m.pat);
   return `<div class="bd" data-a="fondo"><div class="box" role="dialog" aria-modal="true" aria-label="${m.edit ? 'Editar cita' : 'Nueva cita'}"><h3>${m.edit ? 'Editar cita' : 'Nueva cita'}</h3><div class="mut">Escriba la patente o el RUT: si ya están en la base, el resto se completa solo.</div>
-  <div class="lbl">${ic('build')} Servicio</div><select class="in" id="fserv" aria-label="Servicio"><option value="">Elegir servicio…</option>${SERVICIOS.map(x => `<option value="${x.id}"${m.serv === x.id ? ' selected' : ''}>${esc(x.nombre)}${x.id === 'otro' ? ' (escribir)' : ''}</option>`).join('')}</select>
+  <div class="lbl">${ic('build')} Servicio</div><select class="in" id="fserv" aria-label="Servicio"><option value="">Elegir servicio…</option><optgroup label="Más pedidos">${SERVICIOS.filter(x => !x.grupo && x.id !== 'otro').map(x => `<option value="${x.id}"${m.serv === x.id ? ' selected' : ''}>${esc(x.nombre)}</option>`).join('')}</optgroup>${GRUPOS_SERV.map(g => `<optgroup label="${esc(g.n)}">${g.items.map(x => `<option value="${x.id}"${m.serv === x.id ? ' selected' : ''}>${esc(x.nombre)}</option>`).join('')}</optgroup>`).join('')}<option value="otro"${m.serv === 'otro' ? ' selected' : ''}>Otro (escribir)</option></select>
   ${m.serv === 'otro' ? `<input class="in" id="fservtxt" value="${v('servTxt')}" placeholder="¿Qué servicio?" autocomplete="off" style="margin-top:8px">` : ''}
   <div class="lbl">${ic('schedule')} Fecha y hora</div><input class="in" type="datetime-local" id="fdt" value="${v('dt')}">
   <div id="fhoras">${chipsHoras(m)}</div>
@@ -906,7 +941,8 @@ function formCita(m) {
   <div class="mut" style="margin-top:6px">${ic('location_on')} La cita es en ${esc(LOCAL().direccion)}</div>
   <div class="lbl">${ic('history')} Origen</div><div class="seg"><button type="button" class="${m.org === 'visita' ? 'on' : ''}" data-a="origen" data-v="visita">Ya nos visitó</button><button type="button" class="${m.org === 'wsp' ? 'on' : ''}" data-a="origen" data-v="wsp">Agendó por WhatsApp</button></div>
   ${m.org === 'visita' && J.length ? `<select class="in" id="fojob" style="margin-top:6px" aria-label="Orden anterior"><option value="">Orden anterior (elegir)</option>${J.map(j => `<option value="${esc(j.id)}"${m.ojob === j.id ? ' selected' : ''}>${esc((j.ot ? 'OT ' + j.ot : 'Sin OT') + ' · ' + fDia(j.tiempos?.ingresoISO))}</option>`).join('')}</select>` : ''}
-  <div class="lbl">${ic('edit_note')} Detalle (opcional)</div><input class="in" id="fmot" value="${v('mot')}" placeholder="Ej: 10W-40, revisar ruido al frenar"><input class="in" id="fnota" value="${v('nota')}" placeholder="Nota (opcional)" style="margin-top:8px">
+  <div class="lbl">${ic('flag')} Motivo (lo ve el cliente)</div><input class="in" id="fmot" value="${v('mot')}" placeholder="Ej: Revisión de frenos" maxlength="80">
+  <div class="lbl">${ic('lock')} Detalle o descripción (solo interno)</div><textarea class="in" id="fnota" rows="3" placeholder="Ej: Cambio pastillas delanteras y traseras, rectificar discos…">${v('nota')}</textarea>
   <div class="lbl">${ic('speed')} Kilometraje (opcional)</div><input class="in" id="fkm" value="${v('km')}" placeholder="Ej: 85.000" inputmode="numeric" autocomplete="off">
   <div class="lbl">${ic('tips_and_updates')} Recomendación para la próxima</div><input class="in" id="frecom" value="${v('recom')}" placeholder="Ej: Cambiar pastillas traseras en 5.000 km" autocomplete="off">
   <div class="lbl">${ic('badge')} Agendada por</div><select class="in" id="fpor" aria-label="Agendada por">${porOpciones(m.por)}</select>
@@ -946,7 +982,8 @@ function render(conModal = true) {
     return;
   }
   $('#hdr').style.display = ''; $('#nav').style.display = '';
-  $('#hsub').textContent = (S.me?.nombre || S.me?.usuario ? 'Hola, ' + autor().split(' ')[0] + ' · ' : '') + (DEMO ? 'MODO PRUEBA (datos de ejemplo)' : esDemoDatos() ? 'Datos DEMO' : 'Calendario y recordatorios');
+  { const hoy = new Date(), fh = DIAS[hoy.getDay()].replace(/^./, c => c.toUpperCase()) + ' ' + hoy.getDate() + ' ' + MESES[hoy.getMonth()].slice(0, 3).toLowerCase();
+    $('#hsub').textContent = (S.me?.nombre || S.me?.usuario || personaEquipo() ? 'Hola, ' + autor().split(' ')[0] + ' · ' : '') + (DEMO ? 'MODO PRUEBA' : esDemoDatos() ? 'Datos DEMO' : fh) }
   const enfocado = document.activeElement?.id;
   const cargando = !S.listos.trabajos || !S.listos.cfg;
   $('#app').innerHTML = cargando ? '<div class="estado"><div class="spin"></div>Leyendo citas y recordatorios…</div>' : S.view === 'rec' ? vRec() : S.view === 'cliente' ? vCliente() : S.view === 'buscar' ? vBuscar() : S.view === 'config' ? vConfig() : vCal();
@@ -956,9 +993,11 @@ function render(conModal = true) {
   if (conModal) pintarModal();
   if (enfocado === 'bq') { const b = $('#bq'); if (b) { b.focus(); b.setSelectionRange(b.value.length, b.value.length) } }
 }
+function crecer(t) { if (!t) return; t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px' }
 function pintarModal() {
   const m = S.modal, foco = document.activeElement?.id, pos = document.activeElement?.selectionStart;
-  $('#modal').innerHTML = !m ? '' : m.k === 'cita' ? formCita(m) : m.k === 'rec' ? formRec(m) : m.k === 'menu' ? menuNuevo() : m.k === 'confirmar' ? confirmar(m) : m.k === 'persona' ? elegirPersona() : m.k === 'usuario' ? fichaUsuario() : m.k === 'renombrar' ? renombrar(m) : '';
+  $('#modal').innerHTML = !m ? '' : m.k === 'cita' ? formCita(m) : m.k === 'rec' ? formRec(m) : m.k === 'menu' ? menuNuevo() : m.k === 'confirmar' ? confirmar(m) : m.k === 'reag' ? reagendar(m) : m.k === 'persona' ? elegirPersona() : m.k === 'usuario' ? fichaUsuario() : m.k === 'renombrar' ? renombrar(m) : '';
+  crecer($('#fnota'));
   if (foco && m) { const e = document.getElementById(foco); if (e && e.focus) { e.focus(); try { if (pos != null) e.setSelectionRange(e.value.length, e.value.length) } catch (x) {} } }
 }
 function renderLogin() {
@@ -1030,7 +1069,14 @@ const A = {
     if (ok) { S.sel = dkey(datos.iso); S.ym = [new Date(datos.iso).getFullYear(), new Date(datos.iso).getMonth()]; S.view = 'cal'; render() }
   },
   citaEditar: d => { const c = citaPorId(d.id); if (!c) return; S.modal = {k: 'cita', edit: c.id, dt: dtLocal(Date.parse(c.iso)), pat: c.pat || '', rut: c.rut || '', cli: c.cli || '', tel: c.tel || '', dir: c.dir || '', mot: c.mot || '', nota: c.nota || '', para: c.para || 'todos', org: c.org || '', ojob: c.ojob || '', por: c.creadoPorId || '', serv: c.serv || '', servTxt: c.servTxt || '', km: c.km ? Number(c.km).toLocaleString('es-CL') : '', recom: c.recom || '', marca: vehDe(c.pat, c)?.marca || '', modelo: vehDe(c.pat, c)?.modelo || ''}; pintarModal() },
-  citaEstado: d => guardar(() => Datos.listaConfig('citas', L => L.map(c => c.id !== d.id ? c : {...c, estado: d.v, hecha: d.v === 'presento', editadaISO: ahora()})), d.v === 'presento' ? 'how_to_reg' : d.v === 'perdida' ? 'person_off' : 'undo', d.v === 'presento' ? 'Marcada: se presentó' : d.v === 'perdida' ? 'Marcada: no se presentó' : 'Cita reabierta', false),
+  citaReag: d => { const c = citaPorId(d.id); if (!c) return; S.modal = {k: 'reag', id: c.id, fecha: proximoDiaAbierto(Math.max(Date.now(), Date.parse(c.iso) || 0))}; pintarModal() },
+  reagHora: async d => {
+    const m = S.modal; if (!m || m.k !== 'reag') return;
+    const iso = new Date(m.fecha + 'T' + d.h).toISOString();
+    const ok = await guardar(() => Datos.listaConfig('citas', L => { const i = L.findIndex(x => x.id === m.id); if (i < 0) throw new Error('La cita fue eliminada en otro equipo'); const {estado: _e, hecha: _h, ...resto} = L[i]; L[i] = {...resto, iso, reagendadaDe: L[i].iso, editadaISO: ahora()}; return L }), 'event_repeat', 'Cita movida al ' + fDia(iso) + ' a las ' + d.h);
+    if (ok) { S.sel = dkey(iso); S.ym = [new Date(iso).getFullYear(), new Date(iso).getMonth()]; S.open = 'cita' + m.id; S.view = 'cal'; render() }
+  },
+  citaEstado: d => guardar(() => Datos.listaConfig('citas', L => L.map(c => c.id !== d.id ? c : {...c, estado: d.v, hecha: d.v === 'presento', editadaISO: ahora()})), d.v === 'presento' ? 'how_to_reg' : d.v === 'perdida' ? 'person_off' : 'undo', d.v === 'presento' ? 'Marcada: se presentó' : d.v === 'perdida' ? 'Marcada: no vino' : 'Cita reabierta', false),
   citaIcs: d => {
     const c = citaPorId(d.id); if (!c) return;
     const f = x => new Date(x).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), e = t => String(t || '').replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
@@ -1110,6 +1156,7 @@ document.addEventListener('keydown', e => {
 /* Al escribir patente o RUT: formato automático y vínculo con la base al instante */
 document.addEventListener('input', e => {
   const t = e.target;
+  if (t.id === 'fnota') crecer(t);
   if (t.id === 'bq') { S.q = t.value; $('#bres').innerHTML = resBuscar(); return }
   if (t.id === 'fdt' && S.modal?.k === 'cita') { S.modal.dt = t.value; const c = $('#fchoque'); if (c) c.innerHTML = avisoChoque(S.modal); const fh = $('#fhoras'); if (fh) fh.innerHTML = chipsHoras(S.modal) }
   if (S.modal && CAMPOS[t.id] && t.id !== 'fpat' && t.id !== 'frut' && t.id !== 'fojob') S.modal[CAMPOS[t.id]] = t.value;   // lo escrito queda guardado al instante
@@ -1131,6 +1178,7 @@ document.addEventListener('input', e => {
 /* Desplegables de marca y modelo */
 document.addEventListener('change', e => {
   const t = e.target, m = S.modal;
+  if (m && m.k === 'reag' && t.id === 'rfecha') { if (t.value) { m.fecha = t.value; pintarModal() } return }
   if (m && t.id === 'fserv') { leerForm(); pintarModal(); const f = $(m.serv === 'otro' ? '#fservtxt' : '#fdt'); if (f && m.serv === 'otro') f.focus(); return }
   if (!m || (t.id !== 'fmarcaSel' && t.id !== 'fmodeloSel')) return;
   leerForm(); if (m._auto) { delete m._auto.marca; delete m._auto.modelo }
