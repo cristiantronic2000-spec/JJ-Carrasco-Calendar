@@ -79,10 +79,10 @@ h2{font-size:15px;margin:18px 2px 8px;color:var(--az);text-transform:uppercase;f
 .acts .del{color:var(--rj)}
 .acts .wa{color:#128C7E}
 /* patente */
-.pl{display:inline-flex;flex-direction:column;align-items:center;border:2px solid #111;border-radius:6px;padding:0 6px;background:#fff;line-height:1}
+.pl{display:inline-flex;flex-direction:column;align-items:center;border:2px solid #111;border-radius:6px;padding:2px 7px;background:#fff;line-height:1}
 .pl small{font-size:7px;letter-spacing:2px;font-weight:700}
 .pl b{font-size:14px;letter-spacing:1px}
-.plin{display:flex;flex-direction:column;align-items:center;border:3px solid #111;border-radius:10px;padding:2px 10px 4px;background:#fff;width:210px;margin:0 auto}
+.plin{display:flex;flex-direction:column;align-items:center;border:3px solid #111;border-radius:10px;padding:6px 10px;background:#fff;width:210px;margin:0 auto}
 .plin small{font-size:9px;letter-spacing:4px;font-weight:700}
 .plin input{border:0;outline:0;text-align:center;font-size:30px;font-weight:800;letter-spacing:3px;width:100%;text-transform:uppercase;padding:0;background:none}
 /* formularios */
@@ -206,7 +206,18 @@ main .card,main .sb,main .tabs{margin-bottom:14px}
 .row .det{color:var(--mu);font-size:13px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .row .det .ms,.row .detx .ms{font-size:14px}
 .row .detx{background:#F4F6FA;border-radius:10px;padding:8px 10px;white-space:pre-line}
+#fchoque .aviso1{display:flex;align-items:center;gap:8px}#fchoque .aviso1 b{flex:1}#fchoque .aviso1 button{margin-top:0;border:0;background:var(--az);color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;min-height:40px;cursor:pointer}
+.sub{font-size:12px;font-weight:700;color:var(--mu);margin-top:8px}
+.chips button.on{background:var(--az);color:#fff;border-color:var(--az)}.chips.grp button.tiene:not(.on){border-color:var(--az);color:var(--az);font-weight:700}
+.chips.sv9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.chips.sv9 button{border-radius:12px;padding:6px;line-height:1.15;display:flex;align-items:center;justify-content:center;gap:3px;text-align:center}
+.chips button .ms{font-size:16px}
+.pkg{background:#F4F6FA;border-radius:12px;padding:8px 10px;margin-top:8px}
+.elegidos{margin-top:8px;font-size:13.5px;background:#EAF6EE;border-radius:10px;padding:8px 10px}
+.cb.choca{border-left-color:var(--rj);background:#FFF4F2}
+.pop{z-index:60}
 textarea.in{resize:none;min-height:72px;overflow:hidden;field-sizing:content}
+input.in[type=date],input.in[type=time],input.in[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:46px;text-align:left}
+input.in::-webkit-date-and-time-value{text-align:left}
 .acts.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .acts.g2>*{justify-content:center;text-align:center;white-space:nowrap;font-size:13.5px;padding-left:8px;padding-right:8px}
 .acts .ok{color:var(--ok)}
@@ -516,7 +527,7 @@ const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', '
 const cmpS = (a, b) => String(a || '').localeCompare(String(b || ''));
 const usrMail = u => String(u || '').trim().toLowerCase().replace(/@lubhub\.app$/, '')   // si escriben el correo completo, se usa solo el usuario
   .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9._-]/g, '') + AUTH_DOM;
-const plate = p => patenteNorm(p) ? `<span class="pl"><small>CHILE</small><b>${esc(patenteFormato(p))}</b></span>` : '';
+const plate = p => patenteNorm(p) ? `<span class="pl"><b>${esc(patenteFormato(p))}</b></span>` : '';
 const manana9 = () => { const x = new Date(); x.setDate(x.getDate() + 1); x.setHours(9, 0, 0, 0); return x };
 function toast(i, t) { const e = $('#toast'); e.innerHTML = ic(i) + '<span>' + esc(t) + '</span>'; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2800) }
 
@@ -613,7 +624,7 @@ async function vehConsultar(pat) {
 /* ===================== 6. AGENDA (lee los datos tal como los deja la app antigua) ===================== */
 function items() {
   const A = [];
-  for (const c of S.cfg.citas || []) A.push({t: 'cita', id: c.id, iso: c.iso, serv: c.serv || '', servTxt: c.servTxt || '', dur: c.dur || 0, km: c.km || '', recom: c.recom || '', pat: c.pat, marca: c.marca || '', modelo: c.modelo || '', anio: c.anio || '', cli: c.cli, rut: c.rut, tel: c.tel, dir: c.dir || '', mot: c.mot, nota: c.nota, para: c.para, creadoPor: (c.creadoPorId && personas().find(p => p.id === c.creadoPorId)?.nombre) || c.creadoPor || '', estado: c.estado || '', done: !!c.hecha || c.estado === 'perdida'});
+  for (const c of S.cfg.citas || []) A.push({t: 'cita', id: c.id, iso: c.iso, serv: c.serv || '', servs: c.servs || [], servTxt: c.servTxt || '', dur: c.dur || 0, km: c.km || '', recom: c.recom || '', pat: c.pat, marca: c.marca || '', modelo: c.modelo || '', anio: c.anio || '', cli: c.cli, rut: c.rut, tel: c.tel, dir: c.dir || '', mot: c.mot, nota: c.nota, para: c.para, creadoPor: (c.creadoPorId && personas().find(p => p.id === c.creadoPorId)?.nombre) || c.creadoPor || '', estado: c.estado || '', done: !!c.hecha || c.estado === 'perdida'});
   for (const r of S.cfg.recGen || []) A.push({t: 'rg', id: r.id, iso: r.iso, mot: r.texto, para: r.para, pat: r.pat || '', rut: r.rut || '', cli: r.cli || '', done: !!r.hecho});
   for (const j of S.trabajos) {
     for (const r of j.recordatorios || []) A.push({t: 'ro', id: r.id, jid: j.id, iso: r.iso, mot: r.texto, para: r.para, pat: j.vehiculo?.patente, cli: j.cliente?.nombre || '', ot: j.ot, done: !!r.hecho});
@@ -795,7 +806,7 @@ const elegirPersona = () => { const P = personas().sort((a, b) => String(a.nombr
 /* Reagendar: elegir otro día y una hora libre para el mismo servicio; la cita se mueve con todos sus datos */
 const proximoDiaAbierto = desde => { const d = new Date(desde); for (let i = 1; i <= 14; i++) { d.setDate(d.getDate() + 1); if (horarioDe(dkey(d))) return dkey(d) } return dkey(new Date(desde)) };
 const reagendar = m => { const c = citaPorId(m.id) || {}, sv = servDe(c.serv), H = horarioDe(m.fecha);
-  const L = !H ? [] : sv ? horasLibres(m.fecha, sv.id, c.id) : (() => { const r = []; for (let t = H[0]; t < H[1]; t += 30) r.push(aHora(t)); return r })();
+  const L = !H ? [] : sv ? horasLibres(m.fecha, sv.id, c.id, c.dur) : (() => { const r = []; for (let t = H[0]; t < H[1]; t += 30) r.push(aHora(t)); return r })();
   return `<div class="bd" data-a="fondo"><div class="box" role="dialog" aria-modal="true" aria-label="Reagendar cita"><h3>Reagendar cita</h3><p class="mut">${esc([c.pat && patenteFormato(c.pat), c.cli, servNom(c) || c.mot].filter(Boolean).join(' · '))}<br>Hora actual: ${esc(fDia(c.iso))} a las ${esc(hm(c.iso))}</p>
   <div class="lbl">${ic('calendar_month')} Nuevo día</div><input class="in" type="date" id="rfecha" value="${esc(m.fecha)}">
   <div class="lbl">${ic('schedule')} ${sv ? 'Horas libres para ' + esc(sv.nombre.toLowerCase()) : 'Hora'}</div>
@@ -862,7 +873,7 @@ function ajustarOrden(m) {
   if (!m.org && J.length) { m.org = 'visita'; m._orgAuto = true }
   if (m.org === 'visita' && !m.ojob && J.length) m.ojob = J[0].id;
 }
-const CAMPOS = {fserv: 'serv', fservtxt: 'servTxt', fkm: 'km', frecom: 'recom', fmarca: 'marca', fmodelo: 'modelo', fpor: 'por', fdir: 'dir', fpat: 'pat', fcli: 'cli', frut: 'rut', ftel: 'tel', fmot: 'mot', fnota: 'nota', fdt: 'dt', ftexto: 'texto', fpara: 'para', fojob: 'ojob'};
+const CAMPOS = {fservtxt: 'servTxt', fkm: 'km', frecom: 'recom', fmarca: 'marca', fmodelo: 'modelo', fpor: 'por', fdir: 'dir', fpat: 'pat', fcli: 'cli', frut: 'rut', ftel: 'tel', fmot: 'mot', fnota: 'nota', fdt: 'dt', ftexto: 'texto', fpara: 'para', fojob: 'ojob'};
 function leerForm() {
   const m = S.modal; if (!m) return;
   for (const [id, k] of Object.entries(CAMPOS)) { const e = document.getElementById(id); if (e) m[k] = e.value }
@@ -881,11 +892,19 @@ const SERVICIOS = [
 /* Catálogo de servicios de la app antigua (CAT_BASE), por grupos: código:nombre:minutos. El grupo define la regla de capacidad. */
 const CAT_ANTIGUO = "Lubricación=ACEITE_MOTOR:Aceite motor:45,ACEITE_CAJA:Aceite caja:60,ACEITE_DIFERENCIAL:Aceite diferencial:40,ENGRASE:Engrase general:20,NIVELES:Revisión de niveles:15;Filtros=FILTRO_ACEITE:Filtro aceite:10,FILTRO_AIRE:Filtro aire motor:10,FILTRO_COMBUSTIBLE:Filtro combustible:20,FILTRO_POLEN:Filtro polen:10,FILTROS_REVISION:Inspección de filtros:10;Frenos=FRENO_PASTILLAS:Pastillas:60,FRENO_DISCOS:Discos:90,FRENO_RECTIFICACION:Rectificación discos:60,FRENO_BANDAS:Bandas/balatas:60,FRENO_LIQUIDO:Líquido de frenos:40,FRENO_REVISION:Inspección frenos:20;Neumáticos=ALINEACION:Alineación:45,BALANCEO:Balanceo:30,ROTACION:Rotación neumáticos:25,MONTAJE:Montaje neumático:30,NEUM_REVISION:Revisión presión y desgaste:15;Suspensión=AMORTIGUADORES:Amortiguadores:120,ROTULAS:Rótulas/terminales:90,TREN_DELANTERO:Revisión tren delantero:30;Motor=BUJIAS:Bujías:40,CORREA_DIST:Correa distribución:240,INYECTORES:Limpieza inyectores:60,RECT_MOTOR:Rectificación motor:480,MOTOR_REVISION:Revisión de motor:30;Refrigeración=REFRIGERANTE:Refrigerante:45,TERMOSTATO:Termostato:60,REFRIG_REVISION:Revisión de refrigeración:20;Eléctrico=BATERIA:Batería:20,AMPOLLETAS:Ampolletas:15,ALTERNADOR:Revisión alternador:30;Diagnóstico=ESCANER:Escáner:30,PRE_VIAJE:Revisión pre-viaje:40;Climatización=AC_RECARGA:Recarga A/C:60,AC_REVISION:Revisión A/C:20";
 const REGLA_GRUPO = {'Lubricación': 'aceite', 'Filtros': 'aceite', 'Frenos': 'frenos', 'Diagnóstico': 'scan', 'Suspensión': 'meca', 'Motor': 'meca'};
-const GRUPOS_SERV = CAT_ANTIGUO.split(';').map(g => { const [n, L] = g.split('='); return {n, items: L.split(',').map(x => { const [c, nom, min] = x.split(':'); return {id: 'c_' + c, nombre: nom, dur: Math.max(30, Math.ceil(+min / 15) * 15), grupo: n} })} });
+const GRUPOS_SERV = CAT_ANTIGUO.split(';').map(g => { const [n, L] = g.split('='); return {n, items: L.split(',').map(x => { const [c, nom, min] = x.split(':'); return {id: 'c_' + c, nombre: nom, min: +min, dur: Math.max(30, Math.ceil(+min / 15) * 15), grupo: n} })} });
 for (const g of GRUPOS_SERV) for (const it of g.items) { const r = SERVICIOS.find(x => x.id === REGLA_GRUPO[g.n]); SERVICIOS.splice(SERVICIOS.length - 1, 0, {...it, regla: r ? r.id : 'libre', cap: r ? r.cap : 2, max: r ? r.max : null}) }
 const servDe = id => SERVICIOS.find(x => x.id === id) || null;
 const reglaDe = id => { const s = servDe(id); return s ? (s.regla || s.id) : '' };
-const servNom = c => !c?.serv ? '' : c.serv === 'otro' ? (c.servTxt || 'Otro') : servDe(c.serv)?.nombre || '';
+const nomUno = (id, txt) => id === 'otro' ? (txt || 'Otro') : servDe(id)?.nombre || '';
+const servsDe = c => (Array.isArray(c?.servs) && c.servs.length ? c.servs : c?.serv ? [c.serv] : []).filter(id => id === 'otro' || servDe(id));
+const servNom = c => servsDe(c).map(id => nomUno(id, c.servTxt)).filter(Boolean).join(', ');
+/* Los 9 más pedidos (botones de arriba en Nueva cita) */
+const MAS_PEDIDOS = ['aceite', 'insp', 'frenos', 'scan', 'meca', 'c_ALINEACION', 'c_BALANCEO', 'c_AC_RECARGA', 'c_BATERIA'];
+/* Servicio que manda en la capacidad (el más largo) y minutos totales de lo elegido */
+function servPrincipal(L) { const S2 = L.map(servDe).filter(Boolean); return S2.sort((a, b) => b.dur - a.dur)[0] || null }
+function durElegidos(L) { const S2 = L.map(servDe).filter(Boolean); if (!S2.length) return 0; if (S2.length === 1) return S2[0].dur; return Math.max(30, Math.ceil(S2.reduce((a, x) => a + (x.min || x.dur), 0) / 15) * 15) }
+const fmtDur = n => n >= 60 ? (Math.floor(n / 60) + ' h' + (n % 60 ? ' ' + n % 60 + ' min' : '')) : n + ' min';
 /* Horario: 0 = domingo … 6 = sábado. Atención de corrido, sin colación. */
 const HORARIO = {1: ['09:00', '17:45'], 2: ['09:00', '17:45'], 3: ['09:00', '17:45'], 4: ['09:00', '17:45'], 5: ['09:00', '17:00'], 6: ['09:00', '13:00']};
 const aMin = h => { const [a, b] = h.split(':').map(Number); return a * 60 + b }, aHora = n => p2(Math.floor(n / 60)) + ':' + p2(n % 60);
@@ -894,9 +913,9 @@ const citasDelDia = (fecha, sinId) => (S.cfg.citas || []).filter(x => x.id !== s
 const minDe = iso => { const d = new Date(iso); return d.getHours() * 60 + d.getMinutes() };
 const durDe = c => c.dur || servDe(c.serv)?.dur || 60;
 /* Horas en que todavía cabe el servicio ese día (cada 15 min): dentro del horario, con lugar a la vez y sin pasar el máximo del día */
-function horasLibres(fecha, servId, sinId) {
+function horasLibres(fecha, servId, sinId, durTot) {
   const H = horarioDe(fecha), sv0 = servDe(servId); if (!H || !sv0) return [];
-  const base0 = servDe(reglaDe(servId)) || sv0, sv = {...sv0, cap: base0.cap, max: base0.max};
+  const base0 = servDe(reglaDe(servId)) || sv0, sv = {...sv0, cap: base0.cap, max: base0.max, dur: durTot || sv0.dur};
   const C = citasDelDia(fecha, sinId).filter(x => reglaDe(x.serv) === reglaDe(sv.id));
   if (sv.max && C.length >= sv.max) return [];
   const ahora = new Date(), esHoy = fecha === dkey(ahora), minAhora = ahora.getHours() * 60 + ahora.getMinutes(), L = [];
@@ -911,28 +930,40 @@ function horasLibres(fecha, servId, sinId) {
 function chipsHoras(m) {
   const fecha = fechaValida(m.dt) ? m.dt.slice(0, 10) : (S.sel || dkey(new Date())), H = horarioDe(fecha), hh = (m.dt || '').slice(11, 16);
   if (!H) return `<div class="mut" style="margin-top:6px">${ic('event_busy')} Ese día el taller está cerrado.</div>`;
-  const sv = servDe(m.serv), L = sv ? horasLibres(fecha, sv.id, m.edit) : (() => { const r = []; for (let t = H[0]; t < H[1]; t += 60) r.push(aHora(t)); return r })();
+  const sv0 = servPrincipal(m.servs || []), dT = durElegidos(m.servs || []), sv = sv0 && {...sv0, dur: dT, nombre: servNom(m) || sv0.nombre}, L = sv ? horasLibres(fecha, sv.id, m.edit, dT) : (() => { const r = []; for (let t = H[0]; t < H[1]; t += 60) r.push(aHora(t)); return r })();
   if (sv && !L.length) return `<div class="lk warn">${ic('event_busy')} <b>No quedan horas libres</b> para ${esc(sv.nombre.toLowerCase())} ese día. Pruebe otro día.</div>`;
-  return `${sv ? `<div class="mut" style="margin-top:6px">Horas libres para ${esc(sv.nombre.toLowerCase())} (${sv.dur >= 60 ? (sv.dur / 60).toString().replace('.', ',') + ' h' : sv.dur + ' min'}):</div>` : ''}<div class="chips horas">${L.map(h => `<button type="button" class="${hh === h ? 'on' : ''}" data-a="horaRapida" data-h="${h}">${h}</button>`).join('')}</div>`;
+  return `${sv ? `<div class="mut" style="margin-top:6px">Horas libres para ${esc(sv.nombre.toLowerCase())} (${fmtDur(sv.dur)}):</div>` : ''}<div class="chips horas">${L.map(h => `<button type="button" class="${hh === h ? 'on' : ''}" data-a="horaRapida" data-h="${h}">${h}</button>`).join('')}</div>`;
 }
 function avisoChoque(m) {
   if (!fechaValida(m.dt)) return '';
   const t = new Date(m.dt).getTime(), C = (S.cfg.citas || []).filter(x => x.id !== m.edit && fechaValida(x.iso) && x.estado !== 'perdida' && Math.abs(Date.parse(x.iso) - t) < 30 * 6e4);
-  const sv = servDe(m.serv), hh = m.dt.slice(11, 16), fecha = m.dt.slice(0, 10);
+  const sv = servPrincipal(m.servs || []), dT = durElegidos(m.servs || []), hh = m.dt.slice(11, 16), fecha = m.dt.slice(0, 10);
   if (!horarioDe(fecha)) return `<div class="lk warn">${ic('event_busy')} <b>Ojo:</b> ese día el taller está cerrado.</div>`;
-  if (sv && !horasLibres(fecha, sv.id, m.edit).includes(hh) && !(m.edit && citaPorId(m.edit)?.iso && dtLocal(Date.parse(citaPorId(m.edit).iso)) === m.dt)) return `<div class="lk warn">${ic('warning')} <b>Ojo: las ${esc(hh)} no está libre</b> para ${esc(sv.nombre.toLowerCase())} (o se pasa del horario). Elija una de las horas de arriba.</div>`;
-  return C.length ? `<div class="lk warn">${ic('warning')} <b>Ojo: ya hay ${C.length === 1 ? 'una cita' : C.length + ' citas'} a esa hora</b>: ${C.map(x => esc(hm(x.iso) + ' ' + [x.pat && patenteFormato(x.pat), x.cli].filter(Boolean).join(' · '))).join('; ')}</div>` : '';
+  if (sv && !horasLibres(fecha, sv.id, m.edit, dT).includes(hh) && !(m.edit && citaPorId(m.edit)?.iso && dtLocal(Date.parse(citaPorId(m.edit).iso)) === m.dt)) return `<div class="lk warn">${ic('warning')} <b>Ojo: las ${esc(hh)} no está libre</b> para ${esc((servNom(m) || sv.nombre).toLowerCase())} (o se pasa del horario). Elija una de las horas de arriba.</div>`;
+  return C.length ? `<div class="lk warn aviso1">${ic('warning')} <b>Hay ${C.length === 1 ? '1 cita' : C.length + ' citas'} a esa hora</b><button type="button" data-a="revisarDia" data-f="${fecha}" data-h="${hh}">Revisar</button></div>` : '';
+}
+function selServicio(m) {
+  const L = m.servs || [], on = id => L.includes(id), b = (id, nom) => `<button type="button" class="${on(id) ? 'on' : ''}" data-a="servTog" data-s="${id}">${on(id) ? ic('check') : ''}${esc(nom)}</button>`;
+  const g = GRUPOS_SERV.find(x => x.n === m.grp);
+  return `<div class="sub">Más pedidos</div><div class="chips sv9">${MAS_PEDIDOS.map(id => b(id, servDe(id)?.nombre || id)).join('')}</div>
+  <div class="sub">Por categoría</div><div class="chips grp">${GRUPOS_SERV.map(x => `<button type="button" class="${m.grp === x.n ? 'on' : ''}${x.items.some(i => on(i.id)) ? ' tiene' : ''}" data-a="servGrp" data-g="${esc(x.n)}">${esc(x.n)}</button>`).join('')}${b('otro', 'Otro (escribir)')}</div>
+  ${g ? `<div class="pkg"><div class="mut">${esc(g.n)}: toque para agregar o quitar</div><div class="chips">${g.items.map(i => b(i.id, i.nombre)).join('')}</div></div>` : ''}
+  ${on('otro') ? `<input class="in" id="fservtxt" value="${esc(m.servTxt || '')}" placeholder="¿Qué servicio?" autocomplete="off" style="margin-top:8px">` : ''}
+  ${L.length ? `<div class="elegidos">${ic('task_alt')} <b>Elegido:</b> ${esc(servNom(m))}${durElegidos(L) ? ` · ${fmtDur(durElegidos(L))}` : ''}</div>` : ''}`;
+}
+function resumenPop(fecha, hh) {
+  const C = (S.cfg.citas || []).filter(x => fechaValida(x.iso) && dkey(x.iso) === fecha && x.estado !== 'perdida').sort((a, b) => cmpS(a.iso, b.iso)), t = aMin(hh || '00:00');
+  return `<div class="bd pop" data-a="popFondo"><div class="box" role="dialog" aria-modal="true" aria-label="Citas del día"><h3>Citas del ${esc(fDia(fecha + 'T12:00'))}</h3><div class="mut">${C.length} ${C.length === 1 ? 'cita' : 'citas'} ese día. Las marcadas chocan con las ${esc(hh)}.</div><div class="linea" style="margin-top:10px">${C.map(x => { const i = minDe(x.iso), f = i + durDe(x), ch = Math.abs(i - t) < 30; return `<div class="cb${ch ? ' choca' : ''}" style="cursor:default"><div class="ch">${aHora(i)}<small>a ${aHora(Math.min(f, 1440))}</small></div><div class="cx">${plate(x.pat)}<span>${esc(servNom(x) || x.mot || 'Cita')}</span>${x.cli ? `<small class="mut">${esc(x.cli)}</small>` : ''}</div></div>` }).join('') || '<div class="mut">Sin citas.</div>'}</div><div class="row2" style="margin-top:12px"><button class="btn pri" data-a="popCerrar">Volver a la cita</button></div></div></div>`;
 }
 function formCita(m) {
   if (marcaCat(m.marca) && !MODELOS_API[marcaCat(m.marca)]) setTimeout(() => modelosCargar(m.marca), 0);
   const v = k => esc(m[k] || ''), J = ordenesDe(m.pat);
   return `<div class="bd" data-a="fondo"><div class="box" role="dialog" aria-modal="true" aria-label="${m.edit ? 'Editar cita' : 'Nueva cita'}"><h3>${m.edit ? 'Editar cita' : 'Nueva cita'}</h3><div class="mut">Escriba la patente o el RUT: si ya están en la base, el resto se completa solo.</div>
-  <div class="lbl">${ic('build')} Servicio</div><select class="in" id="fserv" aria-label="Servicio"><option value="">Elegir servicio…</option><optgroup label="Más pedidos">${SERVICIOS.filter(x => !x.grupo && x.id !== 'otro').map(x => `<option value="${x.id}"${m.serv === x.id ? ' selected' : ''}>${esc(x.nombre)}</option>`).join('')}</optgroup>${GRUPOS_SERV.map(g => `<optgroup label="${esc(g.n)}">${g.items.map(x => `<option value="${x.id}"${m.serv === x.id ? ' selected' : ''}>${esc(x.nombre)}</option>`).join('')}</optgroup>`).join('')}<option value="otro"${m.serv === 'otro' ? ' selected' : ''}>Otro (escribir)</option></select>
-  ${m.serv === 'otro' ? `<input class="in" id="fservtxt" value="${v('servTxt')}" placeholder="¿Qué servicio?" autocomplete="off" style="margin-top:8px">` : ''}
+  <div class="lbl">${ic('build')} Servicio</div>${selServicio(m)}
   <div class="lbl">${ic('schedule')} Fecha y hora</div><input class="in" type="datetime-local" id="fdt" value="${v('dt')}">
   <div id="fhoras">${chipsHoras(m)}</div>
   <div id="fchoque">${avisoChoque(m)}</div>
-  <div class="lbl">${ic('directions_car')} Patente</div><label class="plin"><small>CHILE</small><input id="fpat" value="${esc(patenteFormato(m.pat))}" placeholder="AA·BB·11" maxlength="8" autocomplete="off" spellcheck="false" aria-label="Patente"></label>
+  <div class="lbl">${ic('directions_car')} Patente</div><label class="plin"><input id="fpat" value="${esc(patenteFormato(m.pat))}" placeholder="AA·BB·11" maxlength="8" autocomplete="off" spellcheck="false" aria-label="Patente"></label>
   <div class="lbl">${ic('directions_car')} Marca y modelo</div>${campoMarcaModelo(m)}
   <div class="lbl">${ic('badge')} RUT del cliente</div><input class="in" id="frut" value="${esc(m.rut ? rutFormato(m.rut) : '')}" placeholder="12.345.678-5" maxlength="12" autocomplete="off" inputmode="text">
   <div id="flink">${tarjetaVinculo(m)}</div>
@@ -956,7 +987,7 @@ function formRec(m) {
   <div class="lbl">${ic('notes')} Qué hay que recordar</div><input class="in" id="ftexto" value="${v('texto')}" placeholder="Ej: Llamar para avisar que el auto está listo">
   <div class="lbl">${ic('schedule')} Fecha y hora</div><input class="in" type="datetime-local" id="fdt" value="${v('dt')}">
   <div class="seg" style="margin-top:6px"><button type="button" data-a="atajo" data-m="30">+30 min</button><button type="button" data-a="atajo" data-m="60">+1 h</button><button type="button" data-a="atajo" data-m="180">+3 h</button><button type="button" data-a="atajo" data-m="manana">Mañana 9:00</button></div>
-  ${m.t === 'ro' ? '' : `<div class="lbl">${ic('link')} Asociar a patente o RUT (opcional)</div><div class="two"><label class="plin" style="width:auto"><small>CHILE</small><input id="fpat" value="${esc(patenteFormato(m.pat))}" placeholder="AA·BB·11" maxlength="8" autocomplete="off" style="font-size:22px" aria-label="Patente"></label><input class="in" id="frut" value="${esc(m.rut ? rutFormato(m.rut) : '')}" placeholder="RUT 12.345.678-5" maxlength="12" autocomplete="off" aria-label="RUT"></div>
+  ${m.t === 'ro' ? '' : `<div class="lbl">${ic('link')} Asociar a patente o RUT (opcional)</div><div class="two"><label class="plin" style="width:auto"><input id="fpat" value="${esc(patenteFormato(m.pat))}" placeholder="AA·BB·11" maxlength="8" autocomplete="off" style="font-size:22px" aria-label="Patente"></label><input class="in" id="frut" value="${esc(m.rut ? rutFormato(m.rut) : '')}" placeholder="RUT 12.345.678-5" maxlength="12" autocomplete="off" aria-label="RUT"></div>
   <div id="flink">${tarjetaVinculo(m)}</div>
   ${!m.edit && J.length ? `<div class="lbl">${ic('assignment')} Guardar en la orden</div><select class="in" id="fojob" aria-label="Guardar en la orden"><option value="">No: recordatorio general con la patente</option>${J.map(j => `<option value="${esc(j.id)}"${ojob === j.id ? ' selected' : ''}>${esc((j.ot ? 'OT ' + j.ot : 'Orden sin OT') + ' · ' + fDia(j.tiempos?.ingresoISO) + (j.estado ? ' · ' + j.estado : ''))}</option>`).join('')}</select><div class="mut" style="margin-top:4px">Así también aparece dentro de esa orden.</div>` : ''}`}
   <div class="lbl">${ic('group')} Recordar a</div>${paraSel(m.para)}
@@ -1029,6 +1060,11 @@ const A = {
   abrir: d => { S.open = S.open === d.k ? null : d.k; render() },
   nuevo: () => { S.modal = {k: 'menu'}; pintarModal() },
   cerrar: () => { if (S.guardando) return; S.modal = null; pintarModal() },
+  servTog: d => { leerForm(); const m = S.modal, L = m.servs = [...(m.servs || [])], i = L.indexOf(d.s); if (i >= 0) L.splice(i, 1); else L.push(d.s); pintarModal(); if (d.s === 'otro' && i < 0) $('#fservtxt')?.focus() },
+  servGrp: d => { leerForm(); S.modal.grp = S.modal.grp === d.g ? '' : d.g; pintarModal() },
+  revisarDia: d => { leerForm(); let p = $('#pop'); if (!p) { p = document.createElement('div'); p.id = 'pop'; document.body.appendChild(p) } p.innerHTML = resumenPop(d.f, d.h) },
+  popCerrar: () => { const p = $('#pop'); if (p) p.innerHTML = '' },
+  popFondo: (d, e) => { if (e.target.classList.contains('bd')) A.popCerrar() },
   fondo: (d, e) => { if (e.target.classList.contains('bd')) A.cerrar() },
   recargar: () => location.reload(),
   nuevaCita: d => { S.modal = {k: 'cita', dt: d.dt || horaSugerida(), pat: d.p ? patenteFormato(d.p) : '', rut: d.r ? rutFormato(d.r) : '', cli: '', tel: '', dir: '', mot: '', nota: '', para: 'todos', org: '', ojob: '', por: meId()}; autocompletar(S.modal); ajustarOrden(S.modal); pintarModal(); setTimeout(() => $('#fpat')?.focus(), 30) },
@@ -1051,9 +1087,10 @@ const A = {
     const c = clienteDe(pat, rutTxt);
     const datos = {iso: new Date(m.dt).toISOString(), pat: pat ? patenteFormato(pat) : '', cli: (m.cli || '').trim() || c?.nombre || '', rut: rutTxt ? rutFormato(rutTxt) : (c?.rut ? rutFormato(c.rut) : ''),
       tel: (m.tel || '').trim() || (c?.telefono ? telefonoFormato(c.telefono) : ''), dir: (m.dir || '').trim(), mot: (m.mot || '').trim(), nota: (m.nota || '').trim(), para: m.para || 'todos', creadoPorId: m.por || '', creadoPor: m.por ? paraNom(m.por) : '', org: m.org || '', ojob: m.org === 'visita' && ordenesDe(pat).some(j => j.id === m.ojob) ? m.ojob : ''};
-    if (m.serv === 'otro' && !(m.servTxt || '').trim()) return toast('warning', 'Escriba qué servicio es');
-    const sv = servDe(m.serv);
-    Object.assign(datos, {serv: m.serv || '', servTxt: m.serv === 'otro' ? (m.servTxt || '').trim() : '', dur: sv ? sv.dur : 0, km: (m.km || '').replace(/[^\d]/g, ''), recom: (m.recom || '').trim()});
+    const LS = (m.servs || []).filter(id => id === 'otro' || servDe(id));
+    if (LS.includes('otro') && !(m.servTxt || '').trim()) return toast('warning', 'Escriba qué servicio es');
+    const sv = servPrincipal(LS);
+    Object.assign(datos, {serv: sv ? sv.id : (LS[0] || ''), servs: LS, servTxt: LS.includes('otro') ? (m.servTxt || '').trim() : '', dur: durElegidos(LS), km: (m.km || '').replace(/[^\d]/g, ''), recom: (m.recom || '').trim()});
     if (!datos.mot && sv) datos.mot = servNom(datos);
     const marca = marcaLimpia(m.marca), modelo = modeloLimpio(marca, m.modelo), vb = pat ? base().vehiculos[pat] : null;
     Object.assign(datos, {marca, modelo, anio: vb && normTxt(vb.marca) === normTxt(marca) && normTxt(vb.modelo) === normTxt(modelo) ? vb.anio || '' : ''});
@@ -1068,7 +1105,7 @@ const A = {
     }), 'event', m.edit ? 'Cita actualizada' : 'Cita guardada');
     if (ok) { S.sel = dkey(datos.iso); S.ym = [new Date(datos.iso).getFullYear(), new Date(datos.iso).getMonth()]; S.view = 'cal'; render() }
   },
-  citaEditar: d => { const c = citaPorId(d.id); if (!c) return; S.modal = {k: 'cita', edit: c.id, dt: dtLocal(Date.parse(c.iso)), pat: c.pat || '', rut: c.rut || '', cli: c.cli || '', tel: c.tel || '', dir: c.dir || '', mot: c.mot || '', nota: c.nota || '', para: c.para || 'todos', org: c.org || '', ojob: c.ojob || '', por: c.creadoPorId || '', serv: c.serv || '', servTxt: c.servTxt || '', km: c.km ? Number(c.km).toLocaleString('es-CL') : '', recom: c.recom || '', marca: vehDe(c.pat, c)?.marca || '', modelo: vehDe(c.pat, c)?.modelo || ''}; pintarModal() },
+  citaEditar: d => { const c = citaPorId(d.id); if (!c) return; S.modal = {k: 'cita', edit: c.id, dt: dtLocal(Date.parse(c.iso)), pat: c.pat || '', rut: c.rut || '', cli: c.cli || '', tel: c.tel || '', dir: c.dir || '', mot: c.mot || '', nota: c.nota || '', para: c.para || 'todos', org: c.org || '', ojob: c.ojob || '', por: c.creadoPorId || '', servs: servsDe(c), grp: '', servTxt: c.servTxt || '', km: c.km ? Number(c.km).toLocaleString('es-CL') : '', recom: c.recom || '', marca: vehDe(c.pat, c)?.marca || '', modelo: vehDe(c.pat, c)?.modelo || ''}; pintarModal() },
   citaReag: d => { const c = citaPorId(d.id); if (!c) return; S.modal = {k: 'reag', id: c.id, fecha: proximoDiaAbierto(Math.max(Date.now(), Date.parse(c.iso) || 0))}; pintarModal() },
   reagHora: async d => {
     const m = S.modal; if (!m || m.k !== 'reag') return;
@@ -1179,7 +1216,6 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target, m = S.modal;
   if (m && m.k === 'reag' && t.id === 'rfecha') { if (t.value) { m.fecha = t.value; pintarModal() } return }
-  if (m && t.id === 'fserv') { leerForm(); pintarModal(); const f = $(m.serv === 'otro' ? '#fservtxt' : '#fdt'); if (f && m.serv === 'otro') f.focus(); return }
   if (!m || (t.id !== 'fmarcaSel' && t.id !== 'fmodeloSel')) return;
   leerForm(); if (m._auto) { delete m._auto.marca; delete m._auto.modelo }
   if (t.id === 'fmarcaSel') {
